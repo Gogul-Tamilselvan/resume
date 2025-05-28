@@ -115,10 +115,26 @@
     margin: 0mm; /* Remove browser default margins */
   }
 
+  html.print-active {
+    /* CSS Variables for light theme context during print */
+    --background: 0 0% 100%; /* Force white background */
+    --foreground: 224 71.4% 4.1%; /* Force dark text for default */
+    --card-foreground: 224 71.4% 4.1%;
+    --popover-foreground: 224 71.4% 4.1%;
+    /* For text on colored backgrounds, ensure contrast if background is light */
+    /* Primary (Teal #4DB6AC) is mid-light, so foreground should be dark for print */
+    --primary-foreground: 224 71.4% 4.1%;
+    /* Accent (Soft Blue #64B5F6) is light, so foreground should be dark for print */
+    --accent-foreground: 224 71.4% 4.1%;
+    --secondary-foreground: 224 71.4% 4.1%;
+    --muted-foreground: 220 8.9% 46.1%;
+    --destructive-foreground: 0 0% 98%; /* This is for text on destructive bg, usually light */
+    color: hsl(var(--foreground)) !important; /* Ensure body text uses the forced dark foreground */
+  }
+
   html.print-active,
   body.print-active {
     width: 210mm !important;
-    height: 297mm !important; /* Fixed height for A4 visualization */
     min-height: 297mm !important; /* Allow content to make it taller if needed for multi-page */
     margin: 0 !important;
     padding: 0 !important;
@@ -134,7 +150,6 @@
   body.print-active div.group\/sidebar-wrapper, /* From SidebarProvider in AppLayout */
   body.print-active main[data-sidebar-inset="true"] /* SidebarInset, which contains ResumePreview */ {
     width: 100% !important;
-    height: 100% !important; /* Make these containers also fill the page height */
     min-height: 100% !important;
     margin: 0 !important;
     padding: 0 !important;
@@ -166,10 +181,10 @@
   body.print-active #resume-preview-container,      /* Card component */
   body.print-active #resume-preview                /* Div holding the template */ {
     width: 100% !important;
-    height: 100% !important; /* Templates might be shorter than a full page */
-    min-height: 100% !important;
+    /* REMOVED: height: 100% !important; */
+    min-height: initial !important; /* Allow natural height based on content for multi-page */
     margin: 0 !important;
-    padding: 0 !important; /* Templates should define their own internal padding as page margins */
+    /* REMOVED: padding: 0 !important; This allows template's own padding to create margins */
     display: block !important;
     visibility: visible !important;
     box-shadow: none !important;
@@ -183,25 +198,26 @@
   /* Ensure all children within the actual resume template are visible */
   body.print-active #resume-preview * {
     visibility: visible !important;
-    background-color: transparent !important; /* Default, template can override */
+    background-color: transparent !important; /* Default, template can override if it needs a specific bg color */
     box-shadow: none !important;
     color-adjust: exact !important;
     -webkit-print-color-adjust: exact !important;
-    /* Removed: border-color: #000 !important; This was forcing all borders to black */
+    /* color: inherit !important; /* Let template define text colors based on forced light theme vars */
   }
 
   /* Template-specific color/background overrides for printing */
   body.print-active .creative-sidebar {
-    background-color: hsl(var(--accent) / 0.1) !important;
+    background-color: hsl(var(--accent) / 0.1) !important; /* Should use the light theme accent */
+    color: hsl(var(--accent-foreground)) !important; /* Should use the forced dark accent-foreground */
   }
   body.print-active .skill-tag { /* General skill tag */
-    background-color: hsl(var(--primary) / 0.8) !important;
-    color: hsl(var(--primary-foreground)) !important;
+    background-color: hsl(var(--primary) / 0.8) !important; /* Should use light theme primary */
+    color: hsl(var(--primary-foreground)) !important; /* Should use forced dark primary-foreground */
     border: 1px solid hsl(var(--primary) / 0.8) !important;
   }
   body.print-active .tech-resume .skill-tag { /* Tech template specific */
-    background-color: #4DB6AC !important; 
-    color: white !important;
+    background-color: #4DB6AC !important; /* Teal */
+    color: white !important; /* Explicit white text on teal is fine */
     border: 1px solid #4DB6AC !important;
   }
 }
