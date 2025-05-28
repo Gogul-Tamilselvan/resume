@@ -11,11 +11,11 @@ import { Logo } from '@/components/icons/logo';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea'; // Added for JSON text import
 import { SECTION_CONFIG, SectionType } from '@/types/resume';
-import { Upload, Download, FileText, Edit2, Trash2, PlusCircle, Settings, Palette, Info, Copy } from 'lucide-react';
+import { Upload, Download, FileText, Edit2, Trash2, PlusCircle, Settings, Palette, Info, Copy, ClipboardPaste } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from "@/lib/utils";
-import { downloadResumeAsPdf } from '@/lib/pdf-utils';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -27,6 +27,8 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+
+// Removed unused downloadResumeAsPdf import as react-to-print is not being used
 
 export function ControlPanel() {
   const {
@@ -40,25 +42,43 @@ export function ControlPanel() {
     updateSectionTitle,
   } = useResumeContext();
   const fileInputRef = React.useRef<HTMLInputElement>(null);
+  const [jsonText, setJsonText] = React.useState(''); // State for pasted JSON text
   const { toast } = useToast();
 
-  const handleImportJson = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImportJsonFromFile = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
       const reader = new FileReader();
       reader.onload = (e) => {
         try {
           const importedData = JSON.parse(e.target?.result as string);
-          setResumeData(importedData); 
+          setResumeData(importedData);
           setSelectedTemplateId(importedData.meta?.templateId || templates[0].id);
-          toast({ title: "Success", description: "Resume data imported." });
+          toast({ title: "Success", description: "Resume data imported from file." });
         } catch (error) {
-          console.error('Failed to parse JSON:', error);
-          toast({ title: "Error", description: "Failed to import JSON. Invalid file format.", variant: "destructive" });
+          console.error('Failed to parse JSON from file:', error);
+          toast({ title: "Error", description: "Failed to import JSON from file. Invalid file format.", variant: "destructive" });
         }
       };
       reader.readAsText(file);
-      if(fileInputRef.current) fileInputRef.current.value = ""; 
+      if(fileInputRef.current) fileInputRef.current.value = "";
+    }
+  };
+
+  const handleImportJsonFromText = () => {
+    if (!jsonText.trim()) {
+      toast({ title: "Error", description: "JSON text input is empty.", variant: "destructive" });
+      return;
+    }
+    try {
+      const importedData = JSON.parse(jsonText);
+      setResumeData(importedData);
+      setSelectedTemplateId(importedData.meta?.templateId || templates[0].id);
+      toast({ title: "Success", description: "Resume data imported from text." });
+      setJsonText(''); // Clear textarea after successful import
+    } catch (error) {
+      console.error('Failed to parse JSON from text:', error);
+      toast({ title: "Error", description: "Failed to import JSON from text. Invalid format.", variant: "destructive" });
     }
   };
 
@@ -77,8 +97,17 @@ export function ControlPanel() {
   };
 
   const handleDownloadPdf = () => {
-    toast({ title: "Preparing PDF", description: "Your resume is being prepared for printing..." });
-    downloadResumeAsPdf(resumeData.meta.title); 
+    // Reverted to window.print() as per previous request
+    const originalTitle = document.title;
+    if (resumeData.meta.title) {
+      document.title = `${resumeData.meta.title.replace(/\s+/g, '_')}.pdf`;
+    }
+    document.documentElement.classList.add('print-active');
+    document.body.classList.add('print-active');
+    window.print();
+    document.documentElement.classList.remove('print-active');
+    document.body.classList.remove('print-active');
+    document.title = originalTitle;
   };
 
   const handleEditSection = (sectionId: string) => {
@@ -87,13 +116,13 @@ export function ControlPanel() {
       setIsEditingSection(sectionToEdit);
     }
   };
-  
+
   const handleEditPersonalInfo = () => {
-    setIsEditingSection({ 
-      id: 'personal_info', 
-      type: 'personal_info' as any, 
-      title: 'Personal Information', 
-      data: resumeData.personalInfo 
+    setIsEditingSection({
+      id: 'personal_info',
+      type: 'personal_info' as any,
+      title: 'Personal Information',
+      data: resumeData.personalInfo
     });
   };
 
@@ -175,44 +204,68 @@ export function ControlPanel() {
           <Accordion type="single" collapsible defaultValue="item-1">
             <AccordionItem value="item-1">
               <AccordionTrigger className="text-sm font-medium hover:no-underline">
-                <div className="flex items-center gap-2"><FileText size={16}/> File Operations</div>
+                <div className="flex items-center gap-2"><FileText size={16}/> Import / Export</div>
               </AccordionTrigger>
-              <AccordionContent className="space-y-2 pt-2">
-                <div className="flex items-center gap-2">
-                  <Button variant="outline" size="sm" className="w-full justify-start gap-2" onClick={() => fileInputRef.current?.click()}>
-                    <Upload size={16} /> Import JSON
-                  </Button>
-                  <AlertDialog>
-                    <AlertDialogTrigger asChild>
-                      <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0">
-                        <Info size={16} />
-                      </Button>
-                    </AlertDialogTrigger>
-                    <AlertDialogContent className="max-w-2xl">
-                      <AlertDialogHeader>
-                        <AlertDialogTitle>JSON Import Format</AlertDialogTitle>
-                        <AlertDialogDescription>
-                          Your JSON file should follow this general structure. Ensure section types and their data formats are compatible.
-                        </AlertDialogDescription>
-                      </AlertDialogHeader>
-                      <ScrollArea className="max-h-[50vh] overflow-y-auto rounded-md border p-4 my-2">
-                        <pre className="text-xs whitespace-pre-wrap break-all">{jsonFormatExample}</pre>
-                      </ScrollArea>
-                      <AlertDialogFooter>
-                        <Button variant="outline" onClick={handleCopyJsonFormat} className="gap-2">
-                           <Copy size={16} /> Copy Format
+              <AccordionContent className="space-y-4 pt-2">
+                {/* Import from File */}
+                <div>
+                  <Label htmlFor="import-file-button" className="text-xs font-medium">Import from File</Label>
+                  <div className="flex items-center gap-2 mt-1">
+                    <Button id="import-file-button" variant="outline" size="sm" className="w-full justify-start gap-2" onClick={() => fileInputRef.current?.click()}>
+                      <Upload size={16} /> Choose JSON File
+                    </Button>
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0">
+                          <Info size={16} />
                         </Button>
-                        <AlertDialogAction>Got it!</AlertDialogAction>
-                      </AlertDialogFooter>
-                    </AlertDialogContent>
-                  </AlertDialog>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent className="max-w-2xl">
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>JSON Import Format Guide</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            Your JSON file or pasted text should follow this general structure. Ensure section types and their data formats are compatible.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <ScrollArea className="max-h-[50vh] overflow-y-auto rounded-md border p-4 my-2">
+                          <pre className="text-xs whitespace-pre-wrap break-all">{jsonFormatExample}</pre>
+                        </ScrollArea>
+                        <AlertDialogFooter>
+                          <Button variant="outline" onClick={handleCopyJsonFormat} className="gap-2">
+                             <Copy size={16} /> Copy Format
+                          </Button>
+                          <AlertDialogAction>Got it!</AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
+                  </div>
+                  <input type="file" ref={fileInputRef} accept=".json" onChange={handleImportJsonFromFile} className="hidden" />
                 </div>
-                <input type="file" ref={fileInputRef} accept=".json" onChange={handleImportJson} className="hidden" />
+
+                {/* Import from Text */}
+                <div>
+                  <Label htmlFor="json-text-input" className="text-xs font-medium">Import from Pasted Text</Label>
+                  <Textarea
+                    id="json-text-input"
+                    value={jsonText}
+                    onChange={(e) => setJsonText(e.target.value)}
+                    placeholder="Paste your resume JSON data here..."
+                    rows={6}
+                    className="mt-1 text-xs"
+                  />
+                  <Button variant="outline" size="sm" className="w-full justify-start gap-2 mt-2" onClick={handleImportJsonFromText}>
+                    <ClipboardPaste size={16} /> Import from Text
+                  </Button>
+                </div>
+                
+                <hr className="my-2 border-sidebar-border" />
+
+                {/* Export and Download */}
                 <Button variant="outline" size="sm" className="w-full justify-start gap-2" onClick={handleExportJson}>
-                  <Download size={16} /> Export JSON
+                  <Download size={16} /> Export as JSON
                 </Button>
                 <Button variant="default" size="sm" className="w-full justify-start gap-2" onClick={handleDownloadPdf}>
-                  <FileText size={16} /> Download PDF
+                  <FileText size={16} /> Download as PDF
                 </Button>
               </AccordionContent>
             </AccordionItem>
@@ -254,9 +307,9 @@ export function ControlPanel() {
               <AccordionContent className="space-y-2 pt-2">
                 <div>
                   <Label htmlFor="resume-title">Resume Title (for filename)</Label>
-                  <Input 
-                    id="resume-title" 
-                    value={resumeData.meta.title} 
+                  <Input
+                    id="resume-title"
+                    value={resumeData.meta.title}
                     onChange={(e) => setResumeData(prev => ({...prev, meta: {...prev.meta, title: e.target.value}}))}
                     placeholder="e.g., John Doe - Software Engineer"
                   />
@@ -279,7 +332,7 @@ export function ControlPanel() {
             {resumeData.sections.map(section => (
               <div key={section.id} className="p-2 border rounded-md bg-card group">
                 <div className="flex items-center justify-between">
-                    <Input 
+                    <Input
                         value={section.title}
                         onChange={(e) => updateSectionTitle(section.id, e.target.value)}
                         className="text-sm font-medium border-none focus-visible:ring-1 focus-visible:ring-ring flex-grow h-8"
@@ -295,13 +348,13 @@ export function ControlPanel() {
                 </div>
               </div>
             ))}
-            
+
              <Accordion type="single" collapsible className="w-full">
               <AccordionItem value="add-section">
                  <AccordionTrigger
                   className={cn(
                     buttonVariants({ variant: "outline", size: "sm" }),
-                    "w-full justify-start gap-2 hover:no-underline data-[state=closed]:justify-between data-[state=open]:justify-start"
+                    "w-full justify-start gap-2 hover:no-underline data-[state=closed]:flex data-[state=closed]:justify-between data-[state=open]:justify-start" // ensured flex for closed state
                   )}
                 >
                   <span className="flex items-center gap-2">
@@ -330,3 +383,5 @@ export function ControlPanel() {
   );
 }
 
+
+    
