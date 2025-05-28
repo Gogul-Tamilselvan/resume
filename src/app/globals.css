@@ -187,7 +187,7 @@
     box-shadow: none !important;
     color-adjust: exact !important;
     -webkit-print-color-adjust: exact !important;
-    border-color: #000 !important; /* For borders inside templates, if any */
+    /* Removed: border-color: #000 !important; This was forcing all borders to black */
   }
 
   /* Template-specific color/background overrides for printing */
