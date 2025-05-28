@@ -117,9 +117,9 @@
   /* Make the resume preview's structural parents and the preview itself visible */
   /* This targets elements from SidebarInset down to the resume content */
   main[data-sidebar-inset="true"],
-  .resume-preview-wrapper, 
+  .resume-preview-wrapper,
   #resume-preview-container,
-  #resume-preview, 
+  #resume-preview,
   #resume-preview * { /* #resume-preview and all its children */
     visibility: visible !important;
   }
@@ -134,7 +134,7 @@
     background-color: #ffffff !important; /* Ensure white background */
     font-size: 10pt; /* A base print font size, templates can override */
   }
-  
+
   /* Style the SidebarInset (parent of resume-preview-wrapper) for print */
   main[data-sidebar-inset="true"] {
     padding: 0 !important;
@@ -159,9 +159,9 @@
 
   /* Style the Card component (#resume-preview-container) */
   #resume-preview-container {
-    position: static !important; 
-    width: 100% !important; 
-    max-width: none !important; 
+    position: static !important;
+    width: 100% !important;
+    max-width: none !important;
     height: auto !important;
     margin: 0 !important;
     padding: 0 !important; /* This container should not add padding for print */
@@ -175,17 +175,17 @@
   /* Style the actual resume content div (#resume-preview) */
   #resume-preview {
     position: static !important;
-    width: 100% !important; 
+    width: 100% !important;
     height: auto !important;
     margin: 0 !important;
     padding: 0 !important; /* Templates manage their internal padding */
-    transform: scale(1) !important; 
+    transform: scale(1) !important;
     box-shadow: none !important;
     border: none !important;
     page-break-inside: avoid; /* Attempt to keep the main resume block together */
     background-color: #ffffff !important; /* Ensure its background is white */
   }
-  
+
   /* Target template root divs to ensure they use full width and behave as expected.
      Their internal padding (e.g. p-10 in ClassicTemplate) will act as the page margin. */
   .A4-ish, /* ModernTemplate */
@@ -194,7 +194,7 @@
   .tech-resume, /* TechTemplate */
   .minimalist-template-container /* MinimalistTemplate */ {
     width: 100% !important;
-    min-height: 0 !important; 
+    min-height: 0 !important;
     height: auto !important;
     margin: 0 !important;
     box-sizing: border-box !important; /* Ensure padding is included in width */
@@ -202,9 +202,9 @@
     border: none !important;
     /* Let templates define their own background, some need specific colors (e.g. creative sidebar) */
   }
-  
+
   /* Forcing colors to print for templates that use them */
-  .creative-layout, .tech-resume { 
+  .creative-layout, .tech-resume {
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
@@ -225,14 +225,14 @@
   [data-sidebar="sidebar"],          /* Main sidebar's inner content div */
   button[data-sidebar="trigger"],    /* Sidebar trigger button (desktop) */
   .fixed.top-4.left-4.z-50.md\:hidden, /* Mobile sidebar trigger (specific selector from app-layout) */
-  [data-radix-dialog-overlay], 
-  [role="dialog"],               
-  header,                        
-  footer,                       
+  [data-radix-dialog-overlay],
+  [role="dialog"],
+  /* header, Generic header tag should not be hidden globally for print, as resume templates use it */
+  /* footer, Generic footer tag should not be hidden globally for print */
   [data-radix-tooltip-content],
-  [data-radix-toast-viewport] 
+  [data-radix-toast-viewport]
   {
     display: none !important;
-    visibility: hidden !important; 
+    visibility: hidden !important;
   }
 }
