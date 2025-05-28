@@ -10,7 +10,7 @@ export function ResumePreview() {
   const CurrentTemplate = getTemplateById(selectedTemplateId)?.component || getTemplateById(templates[0].id)!.component;
 
   return (
-    <div className="flex-1 p-4 lg:p-8 bg-background overflow-y-auto h-full">
+    <div className="flex-1 p-4 lg:p-8 bg-background overflow-y-auto h-full resume-preview-wrapper">
       <Card className="shadow-lg max-w-[210mm] mx-auto print:shadow-none print:border-none" id="resume-preview-container">
         <CardContent className="p-0 print:p-0">
           {/* The div below with id="resume-preview" is specifically targeted for printing */}

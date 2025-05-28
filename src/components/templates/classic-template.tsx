@@ -6,7 +6,7 @@ export function ClassicTemplate({ data }: TemplateProps) {
   const { personalInfo, sections } = data;
 
   return (
-    <div className="p-10 bg-white text-black font-serif text-base shadow-lg print:shadow-none leading-normal">
+    <div className="p-10 bg-white text-black font-serif text-base shadow-lg print:shadow-none leading-normal classic-template-container">
       {/* Header */}
       <header className="text-center mb-8">
         <h1 className="text-3xl font-bold">{personalInfo.name.toUpperCase()}</h1>

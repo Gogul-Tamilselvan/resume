@@ -7,7 +7,7 @@ export function MinimalistTemplate({ data }: TemplateProps) {
   const { personalInfo, sections } = data;
 
   return (
-    <div className="p-8 bg-white text-gray-800 font-sans text-sm shadow-lg print:shadow-none">
+    <div className="p-8 bg-white text-gray-800 font-sans text-sm shadow-lg print:shadow-none minimalist-template-container">
       {/* Header */}
       <header className="text-center mb-8">
         <h1 className="text-4xl font-bold tracking-tight">{personalInfo.name}</h1>
