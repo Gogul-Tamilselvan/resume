@@ -12,7 +12,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { SECTION_CONFIG, SectionType } from '@/types/resume';
-import { Upload, Download, FileText, Edit2, Trash2, PlusCircle, Settings, Palette, Info } from 'lucide-react';
+import { Upload, Download, FileText, Edit2, Trash2, PlusCircle, Settings, Palette, Info, Copy } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from "@/lib/utils";
 import { downloadResumeAsPdf } from '@/lib/pdf-utils';
@@ -106,7 +106,12 @@ export function ControlPanel() {
     "name": "Your Name",
     "title": "Your Title",
     "email": "your.email@example.com",
-    "...": "other personal fields"
+    "phone": "(123) 456-7890",
+    "location": "City, State",
+    "linkedin": "linkedin.com/in/yourprofile",
+    "github": "github.com/yourusername",
+    "website": "yourdomain.com",
+    "avatar": "https://placehold.co/150x150.png"
   },
   "sections": [
     {
@@ -124,7 +129,10 @@ export function ControlPanel() {
           "id": "exp-id-1",
           "jobTitle": "Software Engineer",
           "company": "Tech Co",
-          "...": "other experience fields"
+          "location": "San Francisco, CA",
+          "startDate": "Jan 2020",
+          "endDate": "Present",
+          "description": ["Developed and maintained web applications..."]
         }
       ]
     },
@@ -135,14 +143,24 @@ export function ControlPanel() {
       "data": {
         "content": "Details about my custom section..."
       }
-    },
-    "...": "more sections"
+    }
   ],
   "meta": {
     "templateId": "modern",
     "title": "My Awesome Resume"
   }
 }`;
+
+  const handleCopyJsonFormat = () => {
+    navigator.clipboard.writeText(jsonFormatExample)
+      .then(() => {
+        toast({ title: "Success", description: "JSON format copied to clipboard." });
+      })
+      .catch(err => {
+        console.error('Failed to copy JSON format:', err);
+        toast({ title: "Error", description: "Failed to copy JSON format.", variant: "destructive" });
+      });
+  };
 
 
   return (
@@ -178,9 +196,12 @@ export function ControlPanel() {
                         </AlertDialogDescription>
                       </AlertDialogHeader>
                       <ScrollArea className="max-h-[50vh] overflow-y-auto rounded-md border p-4 my-2">
-                        <pre className="text-xs">{jsonFormatExample}</pre>
+                        <pre className="text-xs whitespace-pre-wrap break-all">{jsonFormatExample}</pre>
                       </ScrollArea>
                       <AlertDialogFooter>
+                        <Button variant="outline" onClick={handleCopyJsonFormat} className="gap-2">
+                           <Copy size={16} /> Copy Format
+                        </Button>
                         <AlertDialogAction>Got it!</AlertDialogAction>
                       </AlertDialogFooter>
                     </AlertDialogContent>
@@ -308,3 +329,4 @@ export function ControlPanel() {
     </div>
   );
 }
+
