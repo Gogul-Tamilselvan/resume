@@ -108,111 +108,101 @@
   }
 }
 
-/* Styles for printing with react-to-print */
+/* Print Styles for window.print() */
 @media print {
   @page {
     size: A4 portrait;
-    margin: 0mm; /* Templates should manage their own padding acting as margins */
+    margin: 0mm; /* Remove browser default margins */
   }
 
-  /* Ensure the body takes up space, react-to-print might put content in a new body */
-  html, body {
-    width: 100% !important;
-    height: auto !important;
+  body.print-active {
     margin: 0 !important;
     padding: 0 !important;
-    background-color: #ffffff !important; /* Ensure white background for the print document */
-    font-size: 10pt; /* A base print font size, templates can override */
-    -webkit-print-color-adjust: exact !important; /* Ensure colors are printed */
+    background-color: #ffffff !important;
+    -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
+    width: 210mm !important; /* A4 width */
+    height: 297mm !important; /* A4 height */
     box-sizing: border-box !important;
   }
 
-  /* The #resume-preview div is what react-to-print will target.
-     Ensure it and its template children are styled for print. */
-  #resume-preview {
+  body.print-active > *:not(.resume-preview-wrapper) {
+    display: none !important;
+    visibility: hidden !important;
+  }
+  
+  .resume-preview-wrapper {
+    display: block !important;
+    visibility: visible !important;
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important; /* Should be 210mm due to body print-active styles */
+    height: 100% !important; /* Should be 297mm */
     margin: 0 !important;
-    padding: 0 !important; /* Templates manage their internal padding */
+    padding: 0 !important; /* Resume template itself will provide margins/padding */
+    overflow: visible !important;
+    background-color: #ffffff !important;
+  }
+
+  #resume-preview-container {
+    display: block !important;
+    visibility: visible !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
     box-shadow: none !important;
     border: none !important;
     background-color: #ffffff !important;
-    width: 100% !important; /* Ensure it spans full width in print */
-    height: auto !important;
     box-sizing: border-box !important;
+  }
+
+  #resume-preview {
+    display: block !important;
+    visibility: visible !important;
+    width: 100% !important;
+    height: 100% !important; /* Or 'auto' if content dictates height */
+    margin: 0 !important;
+    padding: 0 !important; /* Template handles its own internal padding as page margins */
+    box-shadow: none !important;
+    border: none !important;
+    background-color: #ffffff !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Ensure all child elements of the resume are visible and styled for print */
+  #resume-preview * {
+    visibility: visible !important;
+    color-adjust: exact !important;
+    -webkit-print-color-adjust: exact !important;
+    background-color: transparent !important; /* Avoid unexpected background colors unless specified by template */
+    box-shadow: none !important; /* Remove shadows from inner elements */
+    border-color: #000 !important; /* Ensure borders are visible if they are meant to be */
   }
   
-  /* The parent card should not add extra padding or shadows in print */
-  #resume-preview-container {
-    padding: 0 !important;
-    margin: 0 !important;
-    border: none !important;
-    box-shadow: none !important;
-    background-color: #ffffff !important; /* Ensure it's white */
-    width: 100% !important;
-    max-width: none !important;
-    box-sizing: border-box !important;
+  /* Restore specific backgrounds if templates need them */
+   .creative-sidebar {
+     background-color: hsl(var(--accent) / 0.1) !important;
   }
-
-
-  /* Target template root divs to ensure they use full width and behave as expected.
-     Their internal padding (e.g. p-10 in ClassicTemplate) will act as the page margin. */
-  .A4-ish, /* ModernTemplate */
-  .classic-template-container, /* ClassicTemplate */
-  .creative-layout, /* CreativeTemplate */
-  .tech-resume, /* TechTemplate */
-  .minimalist-template-container /* MinimalistTemplate */ {
-    width: 100% !important; /* Essential for A4 width */
-    min-height: 0 !important; /* Allow content to define height, was 297mm before */
-    height: auto !important; /* Allow content to flow */
-    margin: 0 !important;
-    padding: 10mm !important; /* Example padding, adjust per template needs or set individually */
-    box-sizing: border-box !important; /* Crucial: Ensures padding is included in width */
-    box-shadow: none !important;
-    border: none !important;
-    /* Templates can define their own background if needed (e.g., creative sidebar) */
-  }
-
-  /* Override specific template padding if needed */
-  .classic-template-container { padding: 20mm 15mm !important; } /* Example: more traditional margins */
-  .minimalist-template-container { padding: 15mm !important; }
-  .modern-template .A4-ish { padding: 15mm !important; } /* If A4-ish is the direct child */
-  .creative-layout { padding: 0 !important; } /* Creative template manages its own internal padding for sidebar/main */
-  .tech-resume { padding: 10mm !important; }
-
-
-  /* Forcing colors to print for templates that use them */
-  .creative-layout, .tech-resume, .creative-sidebar, .skill-tag {
-    -webkit-print-color-adjust: exact !important;
-    print-color-adjust: exact !important;
-  }
-  .creative-sidebar { /* Specific for CreativeTemplate sidebar */
-     background-color: hsl(var(--accent) / 0.1) !important; /* Match its screen style, important for print */
-  }
-  .skill-tag { /* From TechTemplate, ensure its colors print */
-    background-color: hsl(var(--primary) / 0.8) !important; /* Match its screen style */
+  .skill-tag { 
+    background-color: hsl(var(--primary) / 0.8) !important;
     color: hsl(var(--primary-foreground)) !important;
-    border: 1px solid hsl(var(--primary) / 0.8) !important; /* Ensures visibility */
+    border: 1px solid hsl(var(--primary) / 0.8) !important;
   }
 
-  /* Hide any elements *within* the printed component that shouldn't be there.
-     This is less likely needed as react-to-print isolates the component,
-     but good to keep in mind if some template parts have print-only visibility. */
-  .no-print { /* Example class you could add to elements inside the template */
-    display: none !important;
-  }
 
-  /* Explicitly hide UI elements that should absolutely not be printed if they somehow get included.
-     react-to-print should handle this by printing only the targeted component,
-     but these are defensive. */
+  /* Hide UI elements that should definitely not print */
   [data-sidebar="sidebar"],
   button[data-sidebar="trigger"],
-  .fixed.top-4.left-4.z-50.md\:hidden, /* Mobile sidebar trigger */
+  .fixed.top-4.left-4.z-50.md\:hidden, /* Mobile sidebar trigger (escaped colon) */
   [data-radix-dialog-overlay],
   [role="dialog"],
   [data-radix-tooltip-content],
   [data-radix-toast-viewport],
-  header:not(#resume-preview header):not(.classic-template-container header):not(.minimalist-template-container header):not(.A4-ish header):not(.tech-resume header):not(.creative-layout header), /* Hide general headers, but not resume headers */
-  footer:not(#resume-preview footer):not(.tech-resume footer) /* Hide general footers, but not resume footers */
+  header:not(#resume-preview header):not(.classic-template-container header):not(.minimalist-template-container header):not(.A4-ish header):not(.tech-resume header):not(.creative-layout header),
+  footer:not(#resume-preview footer):not(.tech-resume footer)
   {
     display: none !important;
     visibility: hidden !important;

@@ -15,7 +15,7 @@ import { SECTION_CONFIG, SectionType } from '@/types/resume';
 import { Upload, Download, FileText, Edit2, Trash2, PlusCircle, Settings, Palette } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from "@/lib/utils";
-import { useReactToPrint } from 'react-to-print';
+import { downloadResumeAsPdf } from '@/lib/pdf-utils'; // Import the restored utility
 
 export function ControlPanel() {
   const {
@@ -27,7 +27,6 @@ export function ControlPanel() {
     deleteSection,
     setIsEditingSection,
     updateSectionTitle,
-    resumePreviewRef, // Consume ref from context
   } = useResumeContext();
   const fileInputRef = React.useRef<HTMLInputElement>(null);
   const { toast } = useToast();
@@ -66,29 +65,12 @@ export function ControlPanel() {
     toast({ title: "Success", description: "Resume data exported as JSON." });
   };
 
-  const handlePrint = useReactToPrint({
-    content: () => resumePreviewRef.current,
-    documentTitle: resumeData.meta.title || 'resume',
-    onAfterPrint: () => {
-      toast({ title: "Info", description: "Printing process completed." });
-    },
-    removeAfterPrint: true, 
-  });
-
   const handleDownloadPdf = () => {
-    if (resumePreviewRef.current) {
-      toast({ title: "Processing PDF", description: "Your resume is being prepared..." });
-      // Defer the call to handlePrint slightly
-      setTimeout(() => {
-        if (resumePreviewRef.current) { // Re-check the ref
-          handlePrint();
-        } else {
-          toast({ title: "Error", description: "Resume content became unavailable before printing.", variant: "destructive" });
-        }
-      }, 0);
-    } else {
-      toast({ title: "Error", description: "Resume content not found. Cannot print.", variant: "destructive" });
-    }
+    toast({ title: "Preparing PDF", description: "Your resume is being prepared for printing..." });
+    // Use the restored utility function
+    downloadResumeAsPdf(resumeData.meta.title); 
+    // Note: Success/failure toasts for window.print() are harder to manage directly
+    // as it's a browser dialog. The user gets direct feedback.
   };
 
   const handleEditSection = (sectionId: string) => {
