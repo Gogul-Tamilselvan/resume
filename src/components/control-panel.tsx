@@ -78,7 +78,14 @@ export function ControlPanel() {
   const handleDownloadPdf = () => {
     if (resumePreviewRef.current) {
       toast({ title: "Processing PDF", description: "Your resume is being prepared..." });
-      handlePrint();
+      // Defer the call to handlePrint slightly
+      setTimeout(() => {
+        if (resumePreviewRef.current) { // Re-check the ref
+          handlePrint();
+        } else {
+          toast({ title: "Error", description: "Resume content became unavailable before printing.", variant: "destructive" });
+        }
+      }, 0);
     } else {
       toast({ title: "Error", description: "Resume content not found. Cannot print.", variant: "destructive" });
     }
@@ -218,12 +225,10 @@ export function ControlPanel() {
                     buttonVariants({ variant: "outline", size: "sm" }),
                     "w-full justify-start gap-2 hover:no-underline data-[state=closed]:justify-between data-[state=open]:justify-start"
                   )}
-                  // No inner button here
                 >
                   <span className="flex items-center gap-2">
                     <PlusCircle size={16} /> Add Section
                   </span>
-                  {/* ChevronDown from AccordionTrigger will be on the right */}
                 </AccordionTrigger>
                 <AccordionContent className="pt-2 space-y-1">
                   {Object.entries(SECTION_CONFIG).map(([type, config]) => (
