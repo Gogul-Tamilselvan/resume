@@ -1,3 +1,4 @@
+
 'use client';
 import type { TemplateProps } from "./template-types";
 import type { ExperienceEntry, EducationEntry, ProjectEntry, SkillEntry, CertificationEntry, LanguageEntry } from "@/types/resume";
@@ -11,16 +12,16 @@ export function ModernTemplate({ data }: TemplateProps) {
     <div className="p-6 md:p-8 bg-white text-gray-800 font-sans shadow-lg print:shadow-none A4-ish">
       <style jsx global>{`
         .A4-ish {
-          width: 210mm;
+          width: 210mm; /* Default for screen, constrained by max-w in parent */
           min-height: 297mm; /* Use min-height for content flexibility */
           margin: auto; /* Center on screen */
         }
         @media print {
           .A4-ish {
-            width: 100%;
-            height: auto;
+            width: 100%; /* Full width within page margins for print */
+            height: auto; /* Allow content to flow for multiple pages */
             margin: 0;
-            padding: 0; 
+            padding: 0; /* Template's own padding (p-6/p-8 on root div) will act as content padding */
             box-shadow: none;
           }
           body {

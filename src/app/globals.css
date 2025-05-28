@@ -5,8 +5,8 @@
 
 @layer base {
   :root {
-    --background: 220 60% 97%; /* Very Light Cool Gray/Almost White #F5F7FA */
-    --foreground: 220 25% 10%; /* Dark Cool Gray #131620 */
+    --background: 220 60% 97%; /* Very Light Cool Gray/Almost White #F5F7FA -> Indigo Blaze: 220 60% 97% (No change, good contrast) */
+    --foreground: 220 25% 10%; /* Dark Cool Gray #131620 -> Indigo Blaze: 220 25% 10% (No change, good contrast) */
 
     --card: 0 0% 100%; /* White */
     --card-foreground: 220 25% 10%; /* Dark Cool Gray */
@@ -35,11 +35,12 @@
 
     --radius: 0.5rem;
 
-    --chart-1: 210 80% 60%; /* Bright Blue */
-    --chart-2: 30 90% 60%;  /* Bright Orange */
-    --chart-3: 170 60% 45%; /* Teal */
-    --chart-4: 270 70% 65%; /* Purple */
-    --chart-5: 50 85% 60%;  /* Yellow */
+    --chart-1: 250 60% 55%;  /* Indigo variant */
+    --chart-2: 25 95% 65%;   /* Orange variant */
+    --chart-3: 200 70% 50%;  /* Cyan/Blue */
+    --chart-4: 300 60% 60%;  /* Magenta/Purple */
+    --chart-5: 45 80% 55%;   /* Yellow/Gold */
+
 
     /* Sidebar specific colors */
     --sidebar-background: 220 30% 94%; /* Light Cool Gray #E8EBF2 */
@@ -81,11 +82,12 @@
     --input: 220 20% 22%; /* Slightly Lighter Dark Cool Gray for Input #2B3041 */
     --ring: 250 70% 65%; /* Lighter Deep Indigo for focus rings (matches dark primary) */
 
-    --chart-1: 210 70% 70%;
-    --chart-2: 30 80% 70%;
-    --chart-3: 170 50% 55%;
-    --chart-4: 270 60% 70%;
-    --chart-5: 50 75% 65%;
+    --chart-1: 250 70% 70%;  /* Lighter Indigo */
+    --chart-2: 25 85% 70%;   /* Lighter Orange */
+    --chart-3: 200 60% 60%;  /* Lighter Cyan/Blue */
+    --chart-4: 300 50% 70%;  /* Lighter Magenta/Purple */
+    --chart-5: 45 70% 60%;   /* Lighter Yellow/Gold */
+
 
     /* Sidebar specific colors - dark mode */
     --sidebar-background: 220 25% 12%; /* Slightly Lighter Dark Cool Gray #161A24 */
@@ -113,7 +115,10 @@
 @media print {
   @page {
     size: A4 portrait;
-    margin: 0mm; /* Remove browser default margins */
+    margin-top: 15mm;
+    margin-bottom: 15mm;
+    margin-left: 10mm;
+    margin-right: 10mm;
   }
 
   html.print-active {
@@ -125,112 +130,113 @@
     --card-foreground: 220 25% 10% !important;
     --popover-foreground: 220 25% 10% !important;
     
-    /* For text on colored backgrounds, ensure contrast if background is light */
-    /* Primary (Indigo #4D4DCC) is mid-dark, so foreground should be light for print if primary bg is kept */
-    /* However, if primary backgrounds are forced light/white, text must be dark. */
-    /* Current approach: Primary bg is template-dependent. Text color on it might need to be dark. */
-    --primary-foreground: 220 25% 10% !important; /* Force dark text if primary bg is lightened by template for print */
-    /* Accent (Orange #FC8A4A) is mid-light, foreground should be dark. */
-    --accent-foreground: 25 95% 10% !important; /* Original dark orange, good contrast on light orange */
+    --primary-foreground: 220 25% 10% !important; 
+    --accent-foreground: 25 95% 10% !important; 
     
     --secondary-foreground: 220 25% 25% !important;
     --muted-foreground: 220 20% 45% !important; 
-    --destructive-foreground: 0 0% 98% !important; /* This is for text on destructive bg, usually light */
+    --destructive-foreground: 0 0% 98% !important; 
     
-    color: hsl(var(--foreground)) !important; /* Ensure body text uses the forced dark foreground */
+    color: hsl(var(--foreground)) !important; 
+    box-sizing: border-box !important;
   }
 
   html.print-active,
   body.print-active {
-    width: 210mm !important;
-    min-height: 297mm !important; /* Allow content to make it taller if needed for multi-page */
+    width: 100% !important; /* Should be 100% of the area within @page margins */
+    min-height: initial !important; /* Allow content to determine height for multi-page */
     margin: 0 !important;
     padding: 0 !important;
     background-color: hsl(var(--background)) !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
     box-sizing: border-box !important;
-    overflow: visible !important; /* Allow content to spill if multi-page */
+    overflow: visible !important; 
   }
 
   /* Ensure the core Next.js wrapper and our main layout containers take up full space and are visible */
   body.print-active div#__next,
-  body.print-active div.group\/sidebar-wrapper, /* From SidebarProvider in AppLayout */
-  body.print-active main[data-sidebar-inset="true"] /* SidebarInset, which contains ResumePreview */ {
+  body.print-active div.group\/sidebar-wrapper, 
+  body.print-active main[data-sidebar-inset="true"] {
     width: 100% !important;
-    min-height: 100% !important; /* Changed from 100vh to 100% to fit page */
+    min-height: 100% !important; 
     margin: 0 !important;
     padding: 0 !important;
-    display: block !important; /* Ensure block display for full sizing */
+    display: block !important; 
     visibility: visible !important;
     box-shadow: none !important;
     border: none !important;
-    background-color: hsl(var(--background)) !important; /* Prevent transparent backgrounds */
-    overflow: visible !important; /* Allow content to flow */
-    position: static !important; /* Override any screen positioning */
+    background-color: hsl(var(--background)) !important; 
+    overflow: visible !important; 
+    position: static !important; 
+    box-sizing: border-box !important;
   }
 
   /* Hide elements that are not part of the resume content itself */
-  body.print-active [data-sidebar="sidebar"],         /* The actual sidebar panel */
-  body.print-active button[data-sidebar="trigger"],   /* Desktop sidebar toggle */
-  body.print-active .fixed.top-4.left-4.z-50.md\:hidden, /* Mobile sidebar trigger */
+  body.print-active [data-sidebar="sidebar"],       
+  body.print-active button[data-sidebar="trigger"],  
+  body.print-active .fixed.top-4.left-4.z-50.md\:hidden, 
   body.print-active [data-radix-dialog-overlay],
-  body.print-active [role="dialog"],                  /* SectionEditor dialog & JSON info dialog */
+  body.print-active [role="dialog"],                 
   body.print-active [data-radix-toast-viewport],
-  body.print-active .toaster-class,                 /* Toaster wrapper */
+  body.print-active .toaster-class,                
   body.print-active [data-radix-tooltip-content],
-  body.print-active noscript                         /* Hide noscript tags if any */ {
+  body.print-active noscript                        
+  {
     display: none !important;
     visibility: hidden !important;
   }
   
   /* Styles for the resume preview area itself */
   body.print-active .resume-preview-wrapper,
-  body.print-active #resume-preview-container,      /* Card component */
-  body.print-active #resume-preview                /* Div holding the template */ {
-    width: 100% !important;
-    min-height: initial !important; /* Allow natural height based on content for multi-page */
+  body.print-active #resume-preview-container,     
+  body.print-active #resume-preview               
+  {
+    width: 100% !important; /* Fill available space within page margins */
+    min-height: initial !important; 
     margin: 0 !important;
-    /* REMOVED: padding: 0 !important; This allows template's own padding to create margins */
+    /* padding: 0 !important; /* Removed to allow template's padding to define inner margins */
     display: block !important;
     visibility: visible !important;
     box-shadow: none !important;
     border: none !important;
     background-color: hsl(var(--background)) !important;
-    overflow: visible !important; /* Ensure content isn't clipped */
+    overflow: visible !important; 
     box-sizing: border-box !important;
-    position: static !important; /* Ensure it's part of the normal flow */
+    position: static !important; 
   }
 
   /* Ensure all children within the actual resume template are visible */
   body.print-active #resume-preview * {
     visibility: visible !important;
-    background-color: transparent !important; /* Default, template can override if it needs a specific bg color */
+    background-color: transparent !important; 
     box-shadow: none !important;
+    /* color: inherit !important; /* REMOVED - too broad, was causing text visibility issues. Specific color overrides below are better. */
     color-adjust: exact !important;
     -webkit-print-color-adjust: exact !important;
   }
+  
 
   /* Template-specific color/background overrides for printing */
   /* Creative Template Sidebar */
   body.print-active .creative-sidebar {
-    /* Using light theme accent: hsl(25 95% 60%) -> #FC8A4A */
-    background-color: hsl(var(--accent) / 0.1) !important; /* Light orange tint */
-     /* Using light theme accent-foreground: hsl(25 95% 10%) -> #321A09 (Dark Orange) */
-    color: hsl(var(--accent-foreground)) !important;
+    /* Using theme accent for background if it's light enough, or a tint */
+    background-color: hsl(var(--accent) / 0.1) !important; /* Light orange tint (from Indigo Blaze) */
+    color: hsl(var(--accent-foreground)) !important; /* Dark orange text (from Indigo Blaze) */
   }
+  
   /* General skill tag, if any template uses it this way */
   body.print-active .skill-tag {
-    /* Using light theme primary: hsl(250 60% 50%) -> #4D4DCC */
-    background-color: hsl(var(--primary) / 0.8) !important; /* Indigo tint */
-    /* Using forced dark text for contrast on potentially lighter indigo print bg */
-    color: hsl(var(--foreground)) !important;
-    border: 1px solid hsl(var(--primary) / 0.8) !important;
+    /* Using theme primary for background */
+    background-color: hsl(var(--primary)) !important; /* Deep Indigo (from Indigo Blaze) */
+    color: hsl(var(--primary-foreground)) !important; /* Light Indigo text (from Indigo Blaze) */
+    border: 1px solid hsl(var(--primary)) !important;
   }
-  /* Tech template specific skill tag */
+  
+  /* Tech template specific skill tag - ensure it uses theme colors */
   body.print-active .tech-resume .skill-tag {
-    background-color: #4D4DCC !important; /* Explicit Indigo for print */
-    color: white !important; /* White text on Indigo is good for print */
-    border: 1px solid #4D4DCC !important; /* Ensure border is visible */
+    background-color: hsl(var(--primary)) !important; /* Deep Indigo */
+    color: hsl(var(--primary-foreground)) !important; /* Light Indigo text */
+    border: 1px solid hsl(var(--primary)) !important;
   }
 }

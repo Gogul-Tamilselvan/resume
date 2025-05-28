@@ -1,3 +1,4 @@
+
 'use client';
 import type { TemplateProps } from "./template-types";
 import type { ExperienceEntry, EducationEntry, ProjectEntry, SkillEntry, CertificationEntry, LanguageEntry } from "@/types/resume";
@@ -26,7 +27,7 @@ export function CreativeTemplate({ data }: TemplateProps) {
         .creative-layout {
           display: grid;
           grid-template-columns: 1fr 2.5fr; /* Sidebar and main content */
-          width: 210mm;
+          width: 210mm; /* Default for screen */
           min-height: 297mm;
           margin: auto;
         }
@@ -41,10 +42,10 @@ export function CreativeTemplate({ data }: TemplateProps) {
         @media print {
           .creative-layout {
             grid-template-columns: 1fr 2.5fr; /* Maintain layout for print */
-            width: 100%;
-            height: auto;
+            width: 100%; /* Full width within page margins for print */
+            height: auto; /* Allow content to flow for multiple pages */
             margin: 0;
-            padding: 0;
+            padding: 0; /* Template's padding will be handled by its inner elements */
             box-shadow: none;
           }
            .creative-sidebar, .creative-main {

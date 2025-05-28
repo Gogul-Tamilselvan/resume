@@ -1,3 +1,4 @@
+
 'use client';
 import type { TemplateProps } from "./template-types";
 import type { ExperienceEntry, EducationEntry, ProjectEntry, SkillEntry, CertificationEntry, LanguageEntry } from "@/types/resume";
@@ -11,16 +12,15 @@ export function TechTemplate({ data }: TemplateProps) {
     <div className="p-6 md:p-8 bg-gray-50 text-gray-800 font-mono shadow-lg print:shadow-none tech-resume">
       <style jsx global>{`
         .tech-resume {
-          width: 210mm;
+          width: 210mm; /* Default for screen */
           min-height: 297mm;
           margin: auto;
         }
         .tech-resume h2 {
-          color: hsl(var(--primary)); /* Teal */
-          font-family: var(--font-geist-mono);
+          color: hsl(var(--primary)); 
         }
         .tech-resume h3 {
-           color: hsl(var(--accent)); /* Soft Blue */
+           color: hsl(var(--accent)); 
         }
         .skill-tag {
           background-color: hsl(var(--primary) / 0.8);
@@ -32,10 +32,10 @@ export function TechTemplate({ data }: TemplateProps) {
         }
          @media print {
           .tech-resume {
-            width: 100%;
-            height: auto;
+            width: 100%; /* Full width within page margins for print */
+            height: auto; /* Allow content to flow for multiple pages */
             margin: 0;
-            padding: 0;
+            padding: 0; /* Template's own padding (p-6/p-8 on root div) will act as content padding */
             box-shadow: none;
             background-color: white !important; /* Ensure background is white for printing */
           }
@@ -44,9 +44,9 @@ export function TechTemplate({ data }: TemplateProps) {
             print-color-adjust: exact;
           }
           .skill-tag {
-            background-color: #4DB6AC !important; /* Explicit color for print */
-            color: white !important;
-            border: 1px solid #4DB6AC; /* Add border for better visibility if bg is forced white */
+            background-color: hsl(var(--primary)) !important; /* Ensure theme color for print */
+            color: hsl(var(--primary-foreground)) !important; /* Ensure theme color for print */
+            border: 1px solid hsl(var(--primary)) !important; 
           }
         }
       `}</style>
