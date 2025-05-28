@@ -1,3 +1,4 @@
+
 import type { ResumeData, PersonalInfo, Section, ExperienceEntry, EducationEntry, SkillEntry, ProjectEntry, SectionType, CustomSectionEntry } from '@/types/resume';
 import { v4 as uuidv4 } from 'uuid'; // Assuming uuid is available or use Math.random based fallback
 
@@ -18,6 +19,7 @@ export const DEFAULT_PERSONAL_INFO: PersonalInfo = {
   location: 'City, State',
   linkedin: 'linkedin.com/in/yourprofile',
   github: 'github.com/yourusername',
+  website: 'yourwebsite.com',
   avatar: `https://placehold.co/150x150.png`,
 };
 
