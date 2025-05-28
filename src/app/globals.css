@@ -109,6 +109,11 @@
 
 /* Styles for printing resume preview */
 @media print {
+  @page {
+    size: A4 portrait;
+    margin: 0mm; /* Remove browser default margins */
+  }
+
   /* Hide all elements on the page by default */
   body * {
     visibility: hidden !important;
@@ -145,6 +150,7 @@
     height: auto !important;
     width: 100% !important;
     display: block !important; /* Ensure it's not flex/grid interfering */
+    box-sizing: border-box !important;
   }
 
   /* Style the wrapper div in ResumePreview.tsx */
@@ -156,6 +162,7 @@
     height: auto !important;
     width: 100% !important;
     display: block !important; /* Ensure it's not flex/grid interfering */
+    box-sizing: border-box !important;
   }
 
   /* Style the Card component (#resume-preview-container) */
@@ -171,6 +178,7 @@
     border-radius: 0 !important;
     background-color: #ffffff !important; /* Ensure card background is white */
     display: block !important; /* Ensure it's not flex/grid interfering */
+    box-sizing: border-box !important;
   }
 
   /* Style the actual resume content div (#resume-preview) */
@@ -185,6 +193,7 @@
     border: none !important;
     page-break-inside: avoid; /* Attempt to keep the main resume block together */
     background-color: #ffffff !important; /* Ensure its background is white */
+    box-sizing: border-box !important;
   }
 
   /* Target template root divs to ensure they use full width and behave as expected.
@@ -195,10 +204,10 @@
   .tech-resume, /* TechTemplate */
   .minimalist-template-container /* MinimalistTemplate */ {
     width: 100% !important;
-    min-height: 0 !important;
+    min-height: 0 !important; /* Changed from min-height: 297mm to allow content to define height */
     height: auto !important;
     margin: 0 !important;
-    box-sizing: border-box !important; /* Ensure padding is included in width */
+    box-sizing: border-box !important; /* Crucial: Ensures padding is included in width */
     box-shadow: none !important;
     border: none !important;
     /* Let templates define their own background, some need specific colors (e.g. creative sidebar) */
@@ -225,10 +234,9 @@
   /* Hide UI elements that should not be printed */
   [data-sidebar="sidebar"],          /* Main sidebar's inner content div */
   button[data-sidebar="trigger"],    /* Sidebar trigger button (desktop) */
-  .fixed.top-4.left-4.z-50.md\:hidden, /* Mobile sidebar trigger (specific selector from app-layout) */
+  .fixed.top-4.left-4.z-50.md\:hidden, /* Mobile sidebar trigger (corrected selector) */
   [data-radix-dialog-overlay],
   [role="dialog"],
-  /* Generic header/footer tags should not be hidden globally for print, as resume templates use them */
   [data-radix-tooltip-content],
   [data-radix-toast-viewport]
   {
