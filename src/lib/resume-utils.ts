@@ -1,4 +1,4 @@
-import type { ResumeData, PersonalInfo, Section, ExperienceEntry, EducationEntry, SkillEntry, ProjectEntry } from '@/types/resume';
+import type { ResumeData, PersonalInfo, Section, ExperienceEntry, EducationEntry, SkillEntry, ProjectEntry, SectionType, CustomSectionEntry } from '@/types/resume';
 import { v4 as uuidv4 } from 'uuid'; // Assuming uuid is available or use Math.random based fallback
 
 // Helper for UUID if uuid package is not available (as per constraints)
@@ -119,7 +119,7 @@ export const createNewSectionData = (type: SectionType): any => {
     case 'languages':
       return [{ id, name: 'New Language' }];
     case 'custom':
-      return { title: 'New Custom Section', content: 'Custom content...' };
+      return { content: 'Custom content...' } as CustomSectionEntry;
     default:
       return {};
   }

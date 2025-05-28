@@ -1,3 +1,4 @@
+
 'use client';
 
 import type { Section, CertificationEntry, LanguageEntry, CustomSectionEntry } from '@/types/resume';
@@ -27,12 +28,18 @@ const languageEntrySchema = z.object({
   proficiency: z.enum(['Basic', 'Conversational', 'Fluent', 'Native']).optional(),
 });
 
+// Schema for CustomSectionEntry data part
+const customSectionDataSchema = z.object({
+  content: z.string().min(1, 'Content is required'),
+});
+
+
 // Combined schema for the form
 const genericSectionSchema = z.object({
   title: z.string().min(1, 'Section title is required'),
   content: z.string().optional(), // For summary or custom (text)
   entries: z.array(z.union([certificationEntrySchema, languageEntrySchema])).optional(), // For list-based sections
-  customContentTitle: z.string().optional(), // For custom section 'title' within its data
+  // customContentTitle is removed as custom section.data will only hold content
 });
 
 type GenericFormData = z.infer<typeof genericSectionSchema>;
@@ -48,13 +55,9 @@ export function GenericSectionForm({ section }: GenericSectionFormProps) {
   if (section.type === 'summary') {
     defaultValues.content = section.data as string;
   } else if (section.type === 'custom') {
-    const customData = section.data as CustomSectionEntry; // It might be { title: '...', content: '...' } or just string
-    if (typeof customData === 'object' && customData.content) {
-       defaultValues.customContentTitle = customData.title; // If custom section data is an object with its own title
-       defaultValues.content = customData.content;
-    } else {
-       defaultValues.content = customData as string; // If it's just a string for content
-    }
+    // section.data for custom is now CustomSectionEntry { content: string }
+    const customData = section.data as CustomSectionEntry;
+    defaultValues.content = customData.content;
   } else if (section.type === 'certifications' || section.type === 'languages') {
     defaultValues.entries = section.data as any[]; // Will be validated by specific array part
   }
@@ -74,10 +77,8 @@ export function GenericSectionForm({ section }: GenericSectionFormProps) {
     if (section.type === 'summary') {
       sectionData = data.content;
     } else if (section.type === 'custom') {
-      // If custom section data needs to be {title, content}
-      // sectionData = { title: data.customContentTitle || section.title, content: data.content };
-      // For simpler custom text section, just use content
-      sectionData = { title: data.title, content: data.content } // Use outer title as section title, content as its data
+      // section.data for custom is just { content: string }
+      sectionData = { content: data.content } as CustomSectionEntry;
     } else if (section.type === 'certifications' || section.type === 'languages') {
       sectionData = data.entries;
     }
@@ -154,12 +155,7 @@ export function GenericSectionForm({ section }: GenericSectionFormProps) {
 
       {(section.type === 'summary' || section.type === 'custom') && (
         <div>
-          {section.type === 'custom' && (
-             <div>
-                <Label htmlFor="customContentTitle">Content Title (Optional, if different from section title)</Label>
-                <Controller name="customContentTitle" control={control} render={({ field }) => <Input id="customContentTitle" {...field} />} />
-            </div>
-          )}
+          {/* Removed customContentTitle input field for 'custom' type */}
           <Label htmlFor="content">{section.type === 'summary' ? 'Summary Text' : 'Content'}</Label>
           <Controller
             name="content"

@@ -117,18 +117,22 @@
 
   html.print-active {
     /* CSS Variables for light theme context during print */
-    --background: 0 0% 100%; /* Force white background */
-    --foreground: 224 71.4% 4.1%; /* Force dark text for default */
-    --card-foreground: 224 71.4% 4.1%;
-    --popover-foreground: 224 71.4% 4.1%;
+    --background: 0 0% 100% !important; /* Force white background */
+    --foreground: 224 71.4% 4.1% !important; /* Force dark text for default */
+    
+    --card-foreground: 224 71.4% 4.1% !important;
+    --popover-foreground: 224 71.4% 4.1% !important;
+    
     /* For text on colored backgrounds, ensure contrast if background is light */
     /* Primary (Teal #4DB6AC) is mid-light, so foreground should be dark for print */
-    --primary-foreground: 224 71.4% 4.1%;
+    --primary-foreground: 224 71.4% 4.1% !important; 
     /* Accent (Soft Blue #64B5F6) is light, so foreground should be dark for print */
-    --accent-foreground: 224 71.4% 4.1%;
-    --secondary-foreground: 224 71.4% 4.1%;
-    --muted-foreground: 220 8.9% 46.1%;
-    --destructive-foreground: 0 0% 98%; /* This is for text on destructive bg, usually light */
+    --accent-foreground: 224 71.4% 4.1% !important; 
+    
+    --secondary-foreground: 224 71.4% 4.1% !important;
+    --muted-foreground: 220 8.9% 46.1% !important; /* This is already darkish gray */
+    --destructive-foreground: 0 0% 98% !important; /* This is for text on destructive bg, usually light */
+    
     color: hsl(var(--foreground)) !important; /* Ensure body text uses the forced dark foreground */
   }
 
@@ -138,7 +142,7 @@
     min-height: 297mm !important; /* Allow content to make it taller if needed for multi-page */
     margin: 0 !important;
     padding: 0 !important;
-    background-color: #ffffff !important;
+    background-color: hsl(var(--background)) !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
     box-sizing: border-box !important;
@@ -150,14 +154,14 @@
   body.print-active div.group\/sidebar-wrapper, /* From SidebarProvider in AppLayout */
   body.print-active main[data-sidebar-inset="true"] /* SidebarInset, which contains ResumePreview */ {
     width: 100% !important;
-    min-height: 100% !important;
+    min-height: 100% !important; /* Changed from 100vh to 100% to fit page */
     margin: 0 !important;
     padding: 0 !important;
     display: block !important; /* Ensure block display for full sizing */
     visibility: visible !important;
     box-shadow: none !important;
     border: none !important;
-    background-color: #ffffff !important; /* Prevent transparent backgrounds */
+    background-color: hsl(var(--background)) !important; /* Prevent transparent backgrounds */
     overflow: visible !important; /* Allow content to flow */
     position: static !important; /* Override any screen positioning */
   }
@@ -165,9 +169,9 @@
   /* Hide elements that are not part of the resume content itself */
   body.print-active [data-sidebar="sidebar"],         /* The actual sidebar panel */
   body.print-active button[data-sidebar="trigger"],   /* Desktop sidebar toggle */
-  body.print-active .fixed.top-4.left-4.z-50.md\:hidden, /* Mobile sidebar toggle */
+  body.print-active .fixed.top-4.left-4.z-50.md\:hidden, /* Mobile sidebar trigger */
   body.print-active [data-radix-dialog-overlay],
-  body.print-active [role="dialog"],                  /* SectionEditor dialog */
+  body.print-active [role="dialog"],                  /* SectionEditor dialog & JSON info dialog */
   body.print-active [data-radix-toast-viewport],
   body.print-active .toaster-class,                 /* Toaster wrapper */
   body.print-active [data-radix-tooltip-content],
@@ -181,7 +185,6 @@
   body.print-active #resume-preview-container,      /* Card component */
   body.print-active #resume-preview                /* Div holding the template */ {
     width: 100% !important;
-    /* REMOVED: height: 100% !important; */
     min-height: initial !important; /* Allow natural height based on content for multi-page */
     margin: 0 !important;
     /* REMOVED: padding: 0 !important; This allows template's own padding to create margins */
@@ -189,7 +192,7 @@
     visibility: visible !important;
     box-shadow: none !important;
     border: none !important;
-    background-color: #ffffff !important;
+    background-color: hsl(var(--background)) !important;
     overflow: visible !important; /* Ensure content isn't clipped */
     box-sizing: border-box !important;
     position: static !important; /* Ensure it's part of the normal flow */
@@ -202,7 +205,7 @@
     box-shadow: none !important;
     color-adjust: exact !important;
     -webkit-print-color-adjust: exact !important;
-    /* color: inherit !important; /* Let template define text colors based on forced light theme vars */
+    /* color: inherit !important; /* REMOVED to let forced foreground variables take precedence */
   }
 
   /* Template-specific color/background overrides for printing */
@@ -210,14 +213,14 @@
     background-color: hsl(var(--accent) / 0.1) !important; /* Should use the light theme accent */
     color: hsl(var(--accent-foreground)) !important; /* Should use the forced dark accent-foreground */
   }
-  body.print-active .skill-tag { /* General skill tag */
+  body.print-active .skill-tag { /* General skill tag, if any template uses it this way */
     background-color: hsl(var(--primary) / 0.8) !important; /* Should use light theme primary */
-    color: hsl(var(--primary-foreground)) !important; /* Should use forced dark primary-foreground */
+    color: hsl(var(--primary-foreground)) !important; /* Should use forced dark primary-foreground for contrast */
     border: 1px solid hsl(var(--primary) / 0.8) !important;
   }
   body.print-active .tech-resume .skill-tag { /* Tech template specific */
     background-color: #4DB6AC !important; /* Teal */
-    color: white !important; /* Explicit white text on teal is fine */
-    border: 1px solid #4DB6AC !important;
+    color: white !important; /* Explicit white text on teal is fine for print */
+    border: 1px solid #4DB6AC !important; /* Ensure border is visible */
   }
 }

@@ -12,10 +12,21 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { SECTION_CONFIG, SectionType } from '@/types/resume';
-import { Upload, Download, FileText, Edit2, Trash2, PlusCircle, Settings, Palette } from 'lucide-react';
+import { Upload, Download, FileText, Edit2, Trash2, PlusCircle, Settings, Palette, Info } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from "@/lib/utils";
-import { downloadResumeAsPdf } from '@/lib/pdf-utils'; // Import the restored utility
+import { downloadResumeAsPdf } from '@/lib/pdf-utils';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 export function ControlPanel() {
   const {
@@ -67,10 +78,7 @@ export function ControlPanel() {
 
   const handleDownloadPdf = () => {
     toast({ title: "Preparing PDF", description: "Your resume is being prepared for printing..." });
-    // Use the restored utility function
     downloadResumeAsPdf(resumeData.meta.title); 
-    // Note: Success/failure toasts for window.print() are harder to manage directly
-    // as it's a browser dialog. The user gets direct feedback.
   };
 
   const handleEditSection = (sectionId: string) => {
@@ -93,6 +101,50 @@ export function ControlPanel() {
     addSection(type);
   };
 
+  const jsonFormatExample = `{
+  "personalInfo": {
+    "name": "Your Name",
+    "title": "Your Title",
+    "email": "your.email@example.com",
+    "...": "other personal fields"
+  },
+  "sections": [
+    {
+      "id": "unique-id-1",
+      "type": "summary",
+      "title": "Summary",
+      "data": "Your summary text..."
+    },
+    {
+      "id": "unique-id-2",
+      "type": "experience",
+      "title": "Experience",
+      "data": [
+        {
+          "id": "exp-id-1",
+          "jobTitle": "Software Engineer",
+          "company": "Tech Co",
+          "...": "other experience fields"
+        }
+      ]
+    },
+    {
+      "id": "unique-id-3",
+      "type": "custom",
+      "title": "My Custom Section",
+      "data": {
+        "content": "Details about my custom section..."
+      }
+    },
+    "...": "more sections"
+  ],
+  "meta": {
+    "templateId": "modern",
+    "title": "My Awesome Resume"
+  }
+}`;
+
+
   return (
     <div className="flex flex-col h-full p-1">
       <div className="p-3 border-b border-sidebar-border">
@@ -108,9 +160,32 @@ export function ControlPanel() {
                 <div className="flex items-center gap-2"><FileText size={16}/> File Operations</div>
               </AccordionTrigger>
               <AccordionContent className="space-y-2 pt-2">
-                <Button variant="outline" size="sm" className="w-full justify-start gap-2" onClick={() => fileInputRef.current?.click()}>
-                  <Upload size={16} /> Import JSON
-                </Button>
+                <div className="flex items-center gap-2">
+                  <Button variant="outline" size="sm" className="w-full justify-start gap-2" onClick={() => fileInputRef.current?.click()}>
+                    <Upload size={16} /> Import JSON
+                  </Button>
+                  <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                      <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0">
+                        <Info size={16} />
+                      </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent className="max-w-2xl">
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>JSON Import Format</AlertDialogTitle>
+                        <AlertDialogDescription>
+                          Your JSON file should follow this general structure. Ensure section types and their data formats are compatible.
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <ScrollArea className="max-h-[50vh] overflow-y-auto rounded-md border p-4 my-2">
+                        <pre className="text-xs">{jsonFormatExample}</pre>
+                      </ScrollArea>
+                      <AlertDialogFooter>
+                        <AlertDialogAction>Got it!</AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
+                </div>
                 <input type="file" ref={fileInputRef} accept=".json" onChange={handleImportJson} className="hidden" />
                 <Button variant="outline" size="sm" className="w-full justify-start gap-2" onClick={handleExportJson}>
                   <Download size={16} /> Export JSON

@@ -59,8 +59,7 @@ export interface LanguageEntry {
 }
 
 export interface CustomSectionEntry {
-  id: string;
-  title: string;
+  // No 'id' or 'title' here as they are part of the parent Section object
   content: string; // Could be markdown or plain text
 }
 
@@ -98,5 +97,5 @@ export const SECTION_CONFIG: Record<SectionType, { defaultTitle: string, isList?
   skills: { defaultTitle: 'Skills', isList: true },
   certifications: { defaultTitle: 'Certifications', isList: true },
   languages: { defaultTitle: 'Languages', isList: true },
-  custom: { defaultTitle: 'Custom Section' },
+  custom: { defaultTitle: 'Custom Section' }, // For custom, data will be CustomSectionEntry { content: string }
 };
