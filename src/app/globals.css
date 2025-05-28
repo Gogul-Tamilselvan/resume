@@ -5,96 +5,97 @@
 
 @layer base {
   :root {
-    --background: 216 25% 96.5%; /* Light Gray #F0F4F8 */
-    --foreground: 224 71.4% 4.1%; /* Default dark text, adjust if needed */
+    --background: 220 60% 97%; /* Very Light Cool Gray/Almost White #F5F7FA */
+    --foreground: 220 25% 10%; /* Dark Cool Gray #131620 */
 
-    --card: 0 0% 100%;
-    --card-foreground: 224 71.4% 4.1%;
+    --card: 0 0% 100%; /* White */
+    --card-foreground: 220 25% 10%; /* Dark Cool Gray */
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 224 71.4% 4.1%;
+    --popover: 0 0% 100%; /* White */
+    --popover-foreground: 220 25% 10%; /* Dark Cool Gray */
 
-    --primary: 174 45% 60%; /* Teal #4DB6AC */
-    --primary-foreground: 210 20% 98%; /* Lighter text for primary */
+    --primary: 250 60% 50%; /* Deep Indigo #4D4DCC */
+    --primary-foreground: 250 60% 95%; /* Very Light Indigo #EAEAFB */
 
-    --secondary: 220 13% 91%;
-    --secondary-foreground: 224 71.4% 4.1%;
+    --secondary: 220 40% 92%; /* Lighter Cool Gray #E3E8F0 */
+    --secondary-foreground: 220 25% 25%; /* Darker Cool Gray for text #2D3340 */
 
-    --muted: 220 13% 91%;
-    --muted-foreground: 220 8.9% 46.1%;
+    --muted: 220 40% 92%; /* Same as secondary */
+    --muted-foreground: 220 20% 45%; /* Medium Cool Gray #5B667C */
 
-    --accent: 207 86% 68%; /* Soft Blue #64B5F6 */
-    --accent-foreground: 210 20% 98%; /* Lighter text for accent */
+    --accent: 25 95% 60%; /* Vibrant Orange #FC8A4A */
+    --accent-foreground: 25 95% 10%; /* Dark Orange for text #321A09 */
 
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
+    --destructive: 0 72% 51%; /* Balanced Red #E53E3E */
+    --destructive-foreground: 0 0% 98%; /* Light text for destructive */
 
-    --border: 220 13% 91%;
-    --input: 220 13% 91%;
-    --ring: 174 45% 60%; /* Teal for focus rings */
+    --border: 220 30% 85%; /* Cool Gray Border #C9D1DE */
+    --input: 220 30% 88%; /* Slightly Lighter Cool Gray for Input #D5DBE8 */
+    --ring: 250 60% 50%; /* Deep Indigo for focus rings (matches primary) */
 
     --radius: 0.5rem;
 
-    --chart-1: 12 76% 61%;
-    --chart-2: 173 58% 39%;
-    --chart-3: 197 37% 24%;
-    --chart-4: 43 74% 66%;
-    --chart-5: 27 87% 67%;
+    --chart-1: 210 80% 60%; /* Bright Blue */
+    --chart-2: 30 90% 60%;  /* Bright Orange */
+    --chart-3: 170 60% 45%; /* Teal */
+    --chart-4: 270 70% 65%; /* Purple */
+    --chart-5: 50 85% 60%;  /* Yellow */
 
-    /* Sidebar specific colors - can be adjusted or removed if not diverging much */
-    --sidebar-background: 0 0% 100%; /* White for sidebar */
-    --sidebar-foreground: 224 71.4% 4.1%;
-    --sidebar-primary: 174 45% 60%; /* Teal */
-    --sidebar-primary-foreground: 210 20% 98%;
-    --sidebar-accent: 207 86% 68%; /* Soft Blue */
-    --sidebar-accent-foreground: 210 20% 98%;
-    --sidebar-border: 220 13% 91%;
-    --sidebar-ring: 174 45% 60%; /* Teal */
+    /* Sidebar specific colors */
+    --sidebar-background: 220 30% 94%; /* Light Cool Gray #E8EBF2 */
+    --sidebar-foreground: 220 25% 15%; /* Dark Cool Gray (text) #1C202B */
+    --sidebar-primary: 250 60% 50%; /* Deep Indigo */
+    --sidebar-primary-foreground: 250 60% 95%; /* Very Light Indigo */
+    --sidebar-accent: 25 95% 60%; /* Vibrant Orange */
+    --sidebar-accent-foreground: 25 95% 10%; /* Dark Orange */
+    --sidebar-border: 220 30% 85%; /* Cool Gray Border */
+    --sidebar-ring: 250 60% 50%; /* Deep Indigo */
   }
 
   .dark {
-    --background: 224 71.4% 4.1%;
-    --foreground: 210 20% 98%;
+    --background: 220 25% 10%; /* Dark Cool Gray #131620 */
+    --foreground: 220 60% 97%; /* Very Light Cool Gray #F5F7FA */
 
-    --card: 224 71.4% 4.1%;
-    --card-foreground: 210 20% 98%;
+    --card: 220 25% 12%; /* Slightly Lighter Dark Cool Gray #161A24 */
+    --card-foreground: 220 60% 97%; /* Very Light Cool Gray */
 
-    --popover: 224 71.4% 4.1%;
-    --popover-foreground: 210 20% 98%;
+    --popover: 220 25% 12%; /* Slightly Lighter Dark Cool Gray */
+    --popover-foreground: 220 60% 97%; /* Very Light Cool Gray */
 
-    --primary: 174 45% 60%; /* Teal */
-    --primary-foreground: 224 71.4% 4.1%;
+    --primary: 250 70% 65%; /* Lighter Deep Indigo #7979E2 */
+    --primary-foreground: 250 60% 10%; /* Dark Indigo for text #101030 */
 
-    --secondary: 215 27.9% 16.9%;
-    --secondary-foreground: 210 20% 98%;
+    --secondary: 220 20% 18%; /* Darker Cool Gray #202532 */
+    --secondary-foreground: 220 40% 80%; /* Lighter Cool Gray for text #B3BFD9 */
 
-    --muted: 215 27.9% 16.9%;
-    --muted-foreground: 217.9 10.6% 64.9%;
+    --muted: 220 20% 18%; /* Same as dark secondary */
+    --muted-foreground: 220 30% 65%; /* Medium Cool Gray #8C99B6 */
 
-    --accent: 207 86% 68%; /* Soft Blue */
-    --accent-foreground: 224 71.4% 4.1%;
+    --accent: 25 90% 65%; /* Lighter Vibrant Orange #FD9963 */
+    --accent-foreground: 25 95% 10%; /* Dark Orange for text #321A09 */
 
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
+    --destructive: 0 63% 40%; /* Darker Red #A82A2A */
+    --destructive-foreground: 0 0% 98%; /* Light text for destructive */
 
-    --border: 215 27.9% 16.9%;
-    --input: 215 27.9% 16.9%;
-    --ring: 174 45% 60%; /* Teal */
+    --border: 220 20% 25%; /* Dark Cool Gray Border #33394D */
+    --input: 220 20% 22%; /* Slightly Lighter Dark Cool Gray for Input #2B3041 */
+    --ring: 250 70% 65%; /* Lighter Deep Indigo for focus rings (matches dark primary) */
 
-    --chart-1: 220 70% 50%;
-    --chart-2: 160 60% 45%;
-    --chart-3: 30 80% 55%;
-    --chart-4: 280 65% 60%;
-    --chart-5: 340 75% 55%;
+    --chart-1: 210 70% 70%;
+    --chart-2: 30 80% 70%;
+    --chart-3: 170 50% 55%;
+    --chart-4: 270 60% 70%;
+    --chart-5: 50 75% 65%;
 
-    --sidebar-background: 224 71.4% 4.1%;
-    --sidebar-foreground: 210 20% 98%;
-    --sidebar-primary: 174 45% 60%;
-    --sidebar-primary-foreground: 224 71.4% 4.1%;
-    --sidebar-accent: 207 86% 68%;
-    --sidebar-accent-foreground: 224 71.4% 4.1%;
-    --sidebar-border: 215 27.9% 16.9%;
-    --sidebar-ring: 174 45% 60%;
+    /* Sidebar specific colors - dark mode */
+    --sidebar-background: 220 25% 12%; /* Slightly Lighter Dark Cool Gray #161A24 */
+    --sidebar-foreground: 220 60% 90%; /* Very Light Cool Gray (text) #DCE6F7 */
+    --sidebar-primary: 250 70% 65%; /* Lighter Deep Indigo */
+    --sidebar-primary-foreground: 250 60% 10%; /* Dark Indigo */
+    --sidebar-accent: 25 90% 65%; /* Lighter Vibrant Orange */
+    --sidebar-accent-foreground: 25 95% 10%; /* Dark Orange */
+    --sidebar-border: 220 25% 20%; /* Dark Cool Gray Border #262B3B */
+    --sidebar-ring: 250 70% 65%; /* Lighter Deep Indigo */
   }
 }
 
@@ -117,20 +118,23 @@
 
   html.print-active {
     /* CSS Variables for light theme context during print */
+    /* Ensure high contrast for text on white paper */
     --background: 0 0% 100% !important; /* Force white background */
-    --foreground: 224 71.4% 4.1% !important; /* Force dark text for default */
+    --foreground: 220 25% 10% !important; /* Force dark text (original light theme foreground) */
     
-    --card-foreground: 224 71.4% 4.1% !important;
-    --popover-foreground: 224 71.4% 4.1% !important;
+    --card-foreground: 220 25% 10% !important;
+    --popover-foreground: 220 25% 10% !important;
     
     /* For text on colored backgrounds, ensure contrast if background is light */
-    /* Primary (Teal #4DB6AC) is mid-light, so foreground should be dark for print */
-    --primary-foreground: 224 71.4% 4.1% !important; 
-    /* Accent (Soft Blue #64B5F6) is light, so foreground should be dark for print */
-    --accent-foreground: 224 71.4% 4.1% !important; 
+    /* Primary (Indigo #4D4DCC) is mid-dark, so foreground should be light for print if primary bg is kept */
+    /* However, if primary backgrounds are forced light/white, text must be dark. */
+    /* Current approach: Primary bg is template-dependent. Text color on it might need to be dark. */
+    --primary-foreground: 220 25% 10% !important; /* Force dark text if primary bg is lightened by template for print */
+    /* Accent (Orange #FC8A4A) is mid-light, foreground should be dark. */
+    --accent-foreground: 25 95% 10% !important; /* Original dark orange, good contrast on light orange */
     
-    --secondary-foreground: 224 71.4% 4.1% !important;
-    --muted-foreground: 220 8.9% 46.1% !important; /* This is already darkish gray */
+    --secondary-foreground: 220 25% 25% !important;
+    --muted-foreground: 220 20% 45% !important; 
     --destructive-foreground: 0 0% 98% !important; /* This is for text on destructive bg, usually light */
     
     color: hsl(var(--foreground)) !important; /* Ensure body text uses the forced dark foreground */
@@ -205,22 +209,28 @@
     box-shadow: none !important;
     color-adjust: exact !important;
     -webkit-print-color-adjust: exact !important;
-    /* color: inherit !important; /* REMOVED to let forced foreground variables take precedence */
   }
 
   /* Template-specific color/background overrides for printing */
+  /* Creative Template Sidebar */
   body.print-active .creative-sidebar {
-    background-color: hsl(var(--accent) / 0.1) !important; /* Should use the light theme accent */
-    color: hsl(var(--accent-foreground)) !important; /* Should use the forced dark accent-foreground */
+    /* Using light theme accent: hsl(25 95% 60%) -> #FC8A4A */
+    background-color: hsl(var(--accent) / 0.1) !important; /* Light orange tint */
+     /* Using light theme accent-foreground: hsl(25 95% 10%) -> #321A09 (Dark Orange) */
+    color: hsl(var(--accent-foreground)) !important;
   }
-  body.print-active .skill-tag { /* General skill tag, if any template uses it this way */
-    background-color: hsl(var(--primary) / 0.8) !important; /* Should use light theme primary */
-    color: hsl(var(--primary-foreground)) !important; /* Should use forced dark primary-foreground for contrast */
+  /* General skill tag, if any template uses it this way */
+  body.print-active .skill-tag {
+    /* Using light theme primary: hsl(250 60% 50%) -> #4D4DCC */
+    background-color: hsl(var(--primary) / 0.8) !important; /* Indigo tint */
+    /* Using forced dark text for contrast on potentially lighter indigo print bg */
+    color: hsl(var(--foreground)) !important;
     border: 1px solid hsl(var(--primary) / 0.8) !important;
   }
-  body.print-active .tech-resume .skill-tag { /* Tech template specific */
-    background-color: #4DB6AC !important; /* Teal */
-    color: white !important; /* Explicit white text on teal is fine for print */
-    border: 1px solid #4DB6AC !important; /* Ensure border is visible */
+  /* Tech template specific skill tag */
+  body.print-active .tech-resume .skill-tag {
+    background-color: #4D4DCC !important; /* Explicit Indigo for print */
+    color: white !important; /* White text on Indigo is good for print */
+    border: 1px solid #4D4DCC !important; /* Ensure border is visible */
   }
 }
