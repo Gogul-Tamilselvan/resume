@@ -126,6 +126,7 @@
 
   /* Reset body and html for printing */
   html, body {
+    box-sizing: border-box !important; /* Ensure padding/border don't expand elements */
     width: 100% !important;
     height: auto !important; /* Allow content to flow */
     margin: 0 !important;
@@ -227,8 +228,7 @@
   .fixed.top-4.left-4.z-50.md\:hidden, /* Mobile sidebar trigger (specific selector from app-layout) */
   [data-radix-dialog-overlay],
   [role="dialog"],
-  /* header, Generic header tag should not be hidden globally for print, as resume templates use it */
-  /* footer, Generic footer tag should not be hidden globally for print */
+  /* Generic header/footer tags should not be hidden globally for print, as resume templates use them */
   [data-radix-tooltip-content],
   [data-radix-toast-viewport]
   {
