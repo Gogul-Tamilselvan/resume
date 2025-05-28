@@ -1,10 +1,10 @@
 
 'use client';
 
-import type { ReactNode } from 'react';
-import { createContext, useContext, useState, useEffect } from 'react';
+import type { ReactNode, RefObject } from 'react';
+import React, { createContext, useContext, useState, useEffect } from 'react';
 import type { ResumeData, Section, SectionType, PersonalInfo, ExperienceEntry, EducationEntry, ProjectEntry, SkillEntry, CertificationEntry, LanguageEntry } from '@/types/resume';
-import { SECTION_CONFIG } from '@/types/resume'; // Corrected import path
+import { SECTION_CONFIG } from '@/types/resume';
 import { getDefaultResumeData, createNewSectionData } from '@/lib/resume-utils';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -30,10 +30,11 @@ interface ResumeContextType {
   isEditingSection: Section | null;
   setIsEditingSection: (section: Section | null) => void;
   
-  // Specific item handlers
   addListItem: (sectionId: string, itemType: SectionType) => void;
   updateListItem: (sectionId: string, itemId: string, updatedItemData: any) => void;
   deleteListItem: (sectionId: string, itemId: string) => void;
+
+  resumePreviewRef: RefObject<HTMLDivElement>; // Added for react-to-print
 }
 
 const ResumeContext = createContext<ResumeContextType | undefined>(undefined);
@@ -43,9 +44,9 @@ export const ResumeProvider = ({ children }: { children: ReactNode }) => {
   const [selectedTemplateId, setSelectedTemplateIdState] = useState<string>(resumeData.meta.templateId);
   const [isEditingSection, setIsEditingSection] = useState<Section | null>(null);
   const [isInitialized, setIsInitialized] = useState(false);
+  const resumePreviewRef = React.useRef<HTMLDivElement>(null); // Ref for react-to-print
 
   useEffect(() => {
-    // Load from localStorage on initial mount
     const storedResumeData = localStorage.getItem('resumeFlowData');
     if (storedResumeData) {
       try {
@@ -61,7 +62,6 @@ export const ResumeProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   useEffect(() => {
-    // Save to localStorage whenever resumeData changes
     if (isInitialized) {
       localStorage.setItem('resumeFlowData', JSON.stringify(resumeData));
     }
@@ -85,7 +85,7 @@ export const ResumeProvider = ({ children }: { children: ReactNode }) => {
       ...prev,
       sections: [...prev.sections, newSection],
     }));
-    setIsEditingSection(newSection); // Optionally open editor for new section
+    setIsEditingSection(newSection);
   };
 
   const updateSection = (sectionId: string, updatedData: any, newTitle?: string) => {
@@ -187,7 +187,8 @@ export const ResumeProvider = ({ children }: { children: ReactNode }) => {
       setIsEditingSection,
       addListItem,
       updateListItem,
-      deleteListItem
+      deleteListItem,
+      resumePreviewRef, // Provide the ref
     }}>
       {children}
     </ResumeContext.Provider>

@@ -1,3 +1,4 @@
+
 'use client';
 
 import React from 'react';
@@ -6,7 +7,6 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { templates } from '@/components/templates';
-import { downloadResumeAsPdf } from '@/lib/pdf-utils';
 import { Logo } from '@/components/icons/logo';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Input } from '@/components/ui/input';
@@ -15,7 +15,7 @@ import { SECTION_CONFIG, SectionType } from '@/types/resume';
 import { Upload, Download, FileText, Edit2, Trash2, PlusCircle, Settings, Palette } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from "@/lib/utils";
-
+import { useReactToPrint } from 'react-to-print';
 
 export function ControlPanel() {
   const {
@@ -26,7 +26,8 @@ export function ControlPanel() {
     addSection,
     deleteSection,
     setIsEditingSection,
-    updateSectionTitle
+    updateSectionTitle,
+    resumePreviewRef, // Consume ref from context
   } = useResumeContext();
   const fileInputRef = React.useRef<HTMLInputElement>(null);
   const { toast } = useToast();
@@ -38,7 +39,7 @@ export function ControlPanel() {
       reader.onload = (e) => {
         try {
           const importedData = JSON.parse(e.target?.result as string);
-          setResumeData(importedData); // Assuming ResumeData structure matches
+          setResumeData(importedData); 
           setSelectedTemplateId(importedData.meta?.templateId || templates[0].id);
           toast({ title: "Success", description: "Resume data imported." });
         } catch (error) {
@@ -47,7 +48,7 @@ export function ControlPanel() {
         }
       };
       reader.readAsText(file);
-      if(fileInputRef.current) fileInputRef.current.value = ""; // Reset file input
+      if(fileInputRef.current) fileInputRef.current.value = ""; 
     }
   };
 
@@ -65,9 +66,22 @@ export function ControlPanel() {
     toast({ title: "Success", description: "Resume data exported as JSON." });
   };
 
+  const handlePrint = useReactToPrint({
+    content: () => resumePreviewRef.current,
+    documentTitle: resumeData.meta.title || 'resume',
+    onAfterPrint: () => {
+      toast({ title: "Info", description: "Printing process completed." });
+    },
+    removeAfterPrint: true, 
+  });
+
   const handleDownloadPdf = () => {
-    downloadResumeAsPdf(resumeData.meta.title);
-    toast({ title: "Printing", description: "Your resume is being prepared for printing/PDF download." });
+    if (resumePreviewRef.current) {
+      toast({ title: "Processing PDF", description: "Your resume is being prepared..." });
+      handlePrint();
+    } else {
+      toast({ title: "Error", description: "Resume content not found. Cannot print.", variant: "destructive" });
+    }
   };
 
   const handleEditSection = (sectionId: string) => {
@@ -78,10 +92,9 @@ export function ControlPanel() {
   };
   
   const handleEditPersonalInfo = () => {
-    // Create a pseudo-section object for personal info to use the same editor dialog
     setIsEditingSection({ 
       id: 'personal_info', 
-      type: 'personal_info' as any, // This is a special type for the editor
+      type: 'personal_info' as any, 
       title: 'Personal Information', 
       data: resumeData.personalInfo 
     });
@@ -198,18 +211,19 @@ export function ControlPanel() {
               </div>
             ))}
             
-            <Accordion type="single" collapsible className="w-full">
+             <Accordion type="single" collapsible className="w-full">
               <AccordionItem value="add-section">
-                <AccordionTrigger
+                 <AccordionTrigger
                   className={cn(
-                    buttonVariants({ variant: 'outline', size: 'sm' }),
-                    "w-full justify-between gap-2 hover:no-underline" 
+                    buttonVariants({ variant: "outline", size: "sm" }),
+                    "w-full justify-start gap-2 hover:no-underline data-[state=closed]:justify-between data-[state=open]:justify-start"
                   )}
+                  // No inner button here
                 >
                   <span className="flex items-center gap-2">
                     <PlusCircle size={16} /> Add Section
                   </span>
-                  {/* AccordionTrigger's internal ChevronDown will be on the right */}
+                  {/* ChevronDown from AccordionTrigger will be on the right */}
                 </AccordionTrigger>
                 <AccordionContent className="pt-2 space-y-1">
                   {Object.entries(SECTION_CONFIG).map(([type, config]) => (
