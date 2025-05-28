@@ -115,96 +115,93 @@
     margin: 0mm; /* Remove browser default margins */
   }
 
+  html.print-active,
   body.print-active {
+    width: 210mm !important;
+    height: 297mm !important; /* Fixed height for A4 visualization */
+    min-height: 297mm !important; /* Allow content to make it taller if needed for multi-page */
     margin: 0 !important;
     padding: 0 !important;
     background-color: #ffffff !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
-    width: 210mm !important; /* A4 width */
-    height: 297mm !important; /* A4 height */
     box-sizing: border-box !important;
+    overflow: visible !important; /* Allow content to spill if multi-page */
   }
 
-  body.print-active > *:not(.resume-preview-wrapper) {
+  /* Ensure the core Next.js wrapper and our main layout containers take up full space and are visible */
+  body.print-active div#__next,
+  body.print-active div.group\/sidebar-wrapper, /* From SidebarProvider in AppLayout */
+  body.print-active main[data-sidebar-inset="true"] /* SidebarInset, which contains ResumePreview */ {
+    width: 100% !important;
+    height: 100% !important; /* Make these containers also fill the page height */
+    min-height: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: block !important; /* Ensure block display for full sizing */
+    visibility: visible !important;
+    box-shadow: none !important;
+    border: none !important;
+    background-color: #ffffff !important; /* Prevent transparent backgrounds */
+    overflow: visible !important; /* Allow content to flow */
+    position: static !important; /* Override any screen positioning */
+  }
+
+  /* Hide elements that are not part of the resume content itself */
+  body.print-active [data-sidebar="sidebar"],         /* The actual sidebar panel */
+  body.print-active button[data-sidebar="trigger"],   /* Desktop sidebar toggle */
+  body.print-active .fixed.top-4.left-4.z-50.md\:hidden, /* Mobile sidebar toggle */
+  body.print-active [data-radix-dialog-overlay],
+  body.print-active [role="dialog"],                  /* SectionEditor dialog */
+  body.print-active [data-radix-toast-viewport],
+  body.print-active .toaster-class,                 /* Toaster wrapper */
+  body.print-active [data-radix-tooltip-content],
+  body.print-active noscript                         /* Hide noscript tags if any */ {
     display: none !important;
     visibility: hidden !important;
   }
   
-  .resume-preview-wrapper {
-    display: block !important;
-    visibility: visible !important;
-    position: absolute !important;
-    left: 0 !important;
-    top: 0 !important;
-    width: 100% !important; /* Should be 210mm due to body print-active styles */
-    height: 100% !important; /* Should be 297mm */
-    margin: 0 !important;
-    padding: 0 !important; /* Resume template itself will provide margins/padding */
-    overflow: visible !important;
-    background-color: #ffffff !important;
-  }
-
-  #resume-preview-container {
-    display: block !important;
-    visibility: visible !important;
+  /* Styles for the resume preview area itself */
+  body.print-active .resume-preview-wrapper,
+  body.print-active #resume-preview-container,      /* Card component */
+  body.print-active #resume-preview                /* Div holding the template */ {
     width: 100% !important;
-    max-width: none !important;
-    height: 100% !important;
+    height: 100% !important; /* Templates might be shorter than a full page */
+    min-height: 100% !important;
     margin: 0 !important;
-    padding: 0 !important;
+    padding: 0 !important; /* Templates should define their own internal padding as page margins */
+    display: block !important;
+    visibility: visible !important;
     box-shadow: none !important;
     border: none !important;
     background-color: #ffffff !important;
+    overflow: visible !important; /* Ensure content isn't clipped */
     box-sizing: border-box !important;
+    position: static !important; /* Ensure it's part of the normal flow */
   }
 
-  #resume-preview {
-    display: block !important;
+  /* Ensure all children within the actual resume template are visible */
+  body.print-active #resume-preview * {
     visibility: visible !important;
-    width: 100% !important;
-    height: 100% !important; /* Or 'auto' if content dictates height */
-    margin: 0 !important;
-    padding: 0 !important; /* Template handles its own internal padding as page margins */
+    background-color: transparent !important; /* Default, template can override */
     box-shadow: none !important;
-    border: none !important;
-    background-color: #ffffff !important;
-    box-sizing: border-box !important;
-  }
-
-  /* Ensure all child elements of the resume are visible and styled for print */
-  #resume-preview * {
-    visibility: visible !important;
     color-adjust: exact !important;
     -webkit-print-color-adjust: exact !important;
-    background-color: transparent !important; /* Avoid unexpected background colors unless specified by template */
-    box-shadow: none !important; /* Remove shadows from inner elements */
-    border-color: #000 !important; /* Ensure borders are visible if they are meant to be */
+    border-color: #000 !important; /* For borders inside templates, if any */
   }
-  
-  /* Restore specific backgrounds if templates need them */
-   .creative-sidebar {
-     background-color: hsl(var(--accent) / 0.1) !important;
+
+  /* Template-specific color/background overrides for printing */
+  body.print-active .creative-sidebar {
+    background-color: hsl(var(--accent) / 0.1) !important;
   }
-  .skill-tag { 
+  body.print-active .skill-tag { /* General skill tag */
     background-color: hsl(var(--primary) / 0.8) !important;
     color: hsl(var(--primary-foreground)) !important;
     border: 1px solid hsl(var(--primary) / 0.8) !important;
   }
-
-
-  /* Hide UI elements that should definitely not print */
-  [data-sidebar="sidebar"],
-  button[data-sidebar="trigger"],
-  .fixed.top-4.left-4.z-50.md\:hidden, /* Mobile sidebar trigger (escaped colon) */
-  [data-radix-dialog-overlay],
-  [role="dialog"],
-  [data-radix-tooltip-content],
-  [data-radix-toast-viewport],
-  header:not(#resume-preview header):not(.classic-template-container header):not(.minimalist-template-container header):not(.A4-ish header):not(.tech-resume header):not(.creative-layout header),
-  footer:not(#resume-preview footer):not(.tech-resume footer)
-  {
-    display: none !important;
-    visibility: hidden !important;
+  body.print-active .tech-resume .skill-tag { /* Tech template specific */
+    background-color: #4DB6AC !important; 
+    color: white !important;
+    border: 1px solid #4DB6AC !important;
   }
 }

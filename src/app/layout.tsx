@@ -27,7 +27,9 @@ export default function RootLayout({
     <html lang="en">
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
         {children}
-        <Toaster />
+        <div className="toaster-class"> {/* Wrapper for Toaster to hide during print */}
+          <Toaster />
+        </div>
       </body>
     </html>
   );
