@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { useResumeContext } from '@/contexts/resume-context';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { templates } from '@/components/templates';
@@ -14,6 +14,7 @@ import { Label } from '@/components/ui/label';
 import { SECTION_CONFIG, SectionType } from '@/types/resume';
 import { Upload, Download, FileText, Edit2, Trash2, PlusCircle, Settings, Palette } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { cn } from "@/lib/utils";
 
 
 export function ControlPanel() {
@@ -199,10 +200,16 @@ export function ControlPanel() {
             
             <Accordion type="single" collapsible className="w-full">
               <AccordionItem value="add-section">
-                <AccordionTrigger className="hover:no-underline">
-                  <Button variant="outline" size="sm" className="w-full justify-start gap-2">
+                <AccordionTrigger
+                  className={cn(
+                    buttonVariants({ variant: 'outline', size: 'sm' }),
+                    "w-full justify-between gap-2 hover:no-underline" 
+                  )}
+                >
+                  <span className="flex items-center gap-2">
                     <PlusCircle size={16} /> Add Section
-                  </Button>
+                  </span>
+                  {/* AccordionTrigger's internal ChevronDown will be on the right */}
                 </AccordionTrigger>
                 <AccordionContent className="pt-2 space-y-1">
                   {Object.entries(SECTION_CONFIG).map(([type, config]) => (
