@@ -16,30 +16,29 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 // Schemas for list-based generic sections
 const certificationEntrySchema = z.object({
   id: z.string(),
-  name: z.string().min(1, 'Certification name is required'),
-  issuingOrganization: z.string().min(1, 'Issuing organization is required'),
+  name: z.string().optional(),
+  issuingOrganization: z.string().optional(),
   dateObtained: z.string().optional(),
   link: z.string().url('Must be a valid URL').optional().or(z.literal('')),
 });
 
 const languageEntrySchema = z.object({
   id: z.string(),
-  name: z.string().min(1, 'Language name is required'),
+  name: z.string().optional(),
   proficiency: z.enum(['Basic', 'Conversational', 'Fluent', 'Native']).optional(),
 });
 
 // Schema for CustomSectionEntry data part
 const customSectionDataSchema = z.object({
-  content: z.string().min(1, 'Content is required'),
+  content: z.string().optional(),
 });
 
 
 // Combined schema for the form
 const genericSectionSchema = z.object({
-  title: z.string().min(1, 'Section title is required'),
-  content: z.string().optional(), // For summary or custom (text)
-  entries: z.array(z.union([certificationEntrySchema, languageEntrySchema])).optional(), // For list-based sections
-  // customContentTitle is removed as custom section.data will only hold content
+  title: z.string().optional(),
+  content: z.string().optional(), 
+  entries: z.array(z.union([certificationEntrySchema, languageEntrySchema])).optional(),
 });
 
 type GenericFormData = z.infer<typeof genericSectionSchema>;
@@ -55,11 +54,10 @@ export function GenericSectionForm({ section }: GenericSectionFormProps) {
   if (section.type === 'summary') {
     defaultValues.content = section.data as string;
   } else if (section.type === 'custom') {
-    // section.data for custom is now CustomSectionEntry { content: string }
     const customData = section.data as CustomSectionEntry;
     defaultValues.content = customData.content;
   } else if (section.type === 'certifications' || section.type === 'languages') {
-    defaultValues.entries = section.data as any[]; // Will be validated by specific array part
+    defaultValues.entries = section.data as any[]; 
   }
 
   const { control, handleSubmit, formState: { errors } } = useForm<GenericFormData>({
@@ -69,7 +67,7 @@ export function GenericSectionForm({ section }: GenericSectionFormProps) {
 
   const { fields, append, remove } = useFieldArray({
     control,
-    name: 'entries', // Works for certifications and languages
+    name: 'entries', 
   });
 
   const onSubmit = (data: GenericFormData) => {
@@ -77,10 +75,16 @@ export function GenericSectionForm({ section }: GenericSectionFormProps) {
     if (section.type === 'summary') {
       sectionData = data.content;
     } else if (section.type === 'custom') {
-      // section.data for custom is just { content: string }
       sectionData = { content: data.content } as CustomSectionEntry;
     } else if (section.type === 'certifications' || section.type === 'languages') {
-      sectionData = data.entries;
+      // Filter out entries that are essentially empty
+      if (section.type === 'certifications') {
+        sectionData = data.entries?.filter(entry => (entry as CertificationEntry).name?.trim() || (entry as CertificationEntry).issuingOrganization?.trim()) || [];
+      } else if (section.type === 'languages') {
+         sectionData = data.entries?.filter(entry => (entry as LanguageEntry).name?.trim()) || [];
+      } else {
+        sectionData = data.entries || [];
+      }
     }
     updateSection(section.id, sectionData, data.title);
     setIsEditingSection(null);
@@ -102,8 +106,8 @@ export function GenericSectionForm({ section }: GenericSectionFormProps) {
                 {errors.entries?.[index]?.message && <p className="text-destructive text-sm">{(errors.entries[index] as any)?.name?.message}</p>}
                 <Controller name={`entries.${index}.issuingOrganization`} control={control} render={({ field: f }) => <div><Label>Issuing Organization</Label><Input {...f} /></div>} />
                 {errors.entries?.[index]?.message && <p className="text-destructive text-sm">{(errors.entries[index] as any)?.issuingOrganization?.message}</p>}
-                <Controller name={`entries.${index}.dateObtained`} control={control} render={({ field: f }) => <div><Label>Date Obtained (Optional)</Label><Input {...f} placeholder="e.g., Jan 2023"/></div>} />
-                <Controller name={`entries.${index}.link`} control={control} render={({ field: f }) => <div><Label>Link (Optional)</Label><Input {...f} placeholder="https://credential.link"/></div>} />
+                <Controller name={`entries.${index}.dateObtained`} control={control} render={({ field: f }) => <div><Label>Date Obtained</Label><Input {...f} placeholder="e.g., Jan 2023"/></div>} />
+                <Controller name={`entries.${index}.link`} control={control} render={({ field: f }) => <div><Label>Link</Label><Input {...f} placeholder="https://credential.link"/></div>} />
                 {errors.entries?.[index]?.message && <p className="text-destructive text-sm">{(errors.entries[index] as any)?.link?.message}</p>}
               </>
             )}
@@ -116,7 +120,7 @@ export function GenericSectionForm({ section }: GenericSectionFormProps) {
                   control={control}
                   render={({ field: f }) => (
                     <div>
-                      <Label>Proficiency (Optional)</Label>
+                      <Label>Proficiency</Label>
                       <Select onValueChange={f.onChange} defaultValue={f.value}>
                         <SelectTrigger><SelectValue placeholder="Select proficiency" /></SelectTrigger>
                         <SelectContent>
@@ -155,7 +159,6 @@ export function GenericSectionForm({ section }: GenericSectionFormProps) {
 
       {(section.type === 'summary' || section.type === 'custom') && (
         <div>
-          {/* Removed customContentTitle input field for 'custom' type */}
           <Label htmlFor="content">{section.type === 'summary' ? 'Summary Text' : 'Content'}</Label>
           <Controller
             name="content"

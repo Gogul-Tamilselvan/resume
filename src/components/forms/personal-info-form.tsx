@@ -1,3 +1,4 @@
+
 'use client';
 
 import type { PersonalInfo } from '@/types/resume';
@@ -13,9 +14,9 @@ import { UploadCloud, X } from 'lucide-react';
 import React from 'react';
 
 const personalInfoSchema = z.object({
-  name: z.string().min(1, 'Name is required'),
-  title: z.string().min(1, 'Title is required'),
-  email: z.string().email('Invalid email address'),
+  name: z.string().optional(),
+  title: z.string().optional(),
+  email: z.string().email('Invalid email address').optional().or(z.literal('')),
   phone: z.string().optional(),
   location: z.string().optional(),
   linkedin: z.string().optional(),

@@ -1,3 +1,4 @@
+
 'use client';
 
 import type { SkillEntry, Section } from '@/types/resume';
@@ -13,13 +14,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 
 const skillEntrySchema = z.object({
   id: z.string(),
-  name: z.string().min(1, 'Skill name is required'),
+  name: z.string().optional(),
   level: z.enum(['Beginner', 'Intermediate', 'Advanced', 'Expert']).optional(),
 });
 
 const skillsSectionSchema = z.object({
-  title: z.string().min(1, "Section title is required"),
-  entries: z.array(skillEntrySchema),
+  title: z.string().optional(),
+  entries: z.array(skillEntrySchema).optional(),
 });
 
 type SkillsFormData = z.infer<typeof skillsSectionSchema>;
@@ -45,7 +46,8 @@ export function SkillsForm({ section }: SkillsFormProps) {
   });
 
   const onSubmit = (data: SkillsFormData) => {
-    updateSection(section.id, data.entries, data.title);
+    const processedEntries = data.entries?.filter(entry => entry.name && entry.name.trim() !== '') || [];
+    updateSection(section.id, processedEntries, data.title);
     setIsEditingSection(null);
   };
 
@@ -66,7 +68,7 @@ export function SkillsForm({ section }: SkillsFormProps) {
               {errors.entries?.[index]?.name && <p className="text-destructive text-sm mt-1">{errors.entries[index]?.name?.message}</p>}
             </div>
             <div className="w-1/3">
-              <Label htmlFor={`entries.${index}.level`}>Level (Optional)</Label>
+              <Label htmlFor={`entries.${index}.level`}>Level</Label>
               <Controller
                 name={`entries.${index}.level`}
                 control={control}

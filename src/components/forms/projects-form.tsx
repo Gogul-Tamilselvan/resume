@@ -1,3 +1,4 @@
+
 'use client';
 
 import type { ProjectEntry, Section } from '@/types/resume';
@@ -13,15 +14,15 @@ import { PlusCircle, Trash2 } from 'lucide-react';
 
 const projectEntrySchema = z.object({
   id: z.string(),
-  name: z.string().min(1, 'Project name is required'),
-  description: z.array(z.string().min(1, "Description point cannot be empty")).min(1, 'At least one description point is required'),
+  name: z.string().optional(),
+  description: z.array(z.string()).optional(),
   technologies: z.array(z.string()).optional(),
   link: z.string().url('Must be a valid URL (e.g., https://example.com)').optional().or(z.literal('')),
 });
 
 const projectsSectionSchema = z.object({
-  title: z.string().min(1, "Section title is required"),
-  entries: z.array(projectEntrySchema),
+  title: z.string().optional(),
+  entries: z.array(projectEntrySchema).optional(),
 });
 
 type ProjectsFormData = z.infer<typeof projectsSectionSchema>;
@@ -51,11 +52,11 @@ export function ProjectsForm({ section }: ProjectsFormProps) {
   });
 
   const onSubmit = (data: ProjectsFormData) => {
-    const processedData = data.entries.map(entry => ({
+    const processedData = data.entries?.map(entry => ({
       ...entry,
-      description: entry.description.filter(d => d.trim() !== ''),
-      technologies: entry.technologies?.filter(t => t.trim() !== ''),
-    }));
+      description: entry.description?.filter(d => d.trim() !== '') || [],
+      technologies: entry.technologies?.filter(t => t.trim() !== '') || [],
+    })) || [];
     updateSection(section.id, processedData, data.title);
     setIsEditingSection(null);
   };
@@ -69,9 +70,9 @@ export function ProjectsForm({ section }: ProjectsFormProps) {
 
   const removeDescriptionPoint = (entryIndex: number, pointIndex: number) => {
     const entry = watch(`entries.${entryIndex}`);
-    if (entry.description && entry.description.length > 1) {
+    if (entry.description && entry.description.length > 0) {
       const newDescription = entry.description.filter((_, i) => i !== pointIndex);
-      setValue(`entries.${entryIndex}.description`, newDescription);
+      setValue(`entries.${entryIndex}.description`, newDescription.length > 0 ? newDescription : ['']);
     }
   };
   
@@ -119,7 +120,7 @@ export function ProjectsForm({ section }: ProjectsFormProps) {
                   className="min-h-[2.5rem]"
                 />
                 <Button type="button" variant="ghost" size="icon" onClick={() => addDescriptionPoint(index, pointIndex)}><PlusCircle size={16}/></Button>
-                {(watch(`entries.${index}.description`)?.length ?? 0) > 1 && (
+                {(watch(`entries.${index}.description`)?.length ?? 0) > 0 && (
                     <Button type="button" variant="ghost" size="icon" className="text-destructive" onClick={() => removeDescriptionPoint(index, pointIndex)}><Trash2 size={16}/></Button>
                 )}
               </div>
@@ -136,7 +137,7 @@ export function ProjectsForm({ section }: ProjectsFormProps) {
                 <Input 
                   {...field} 
                   value={Array.isArray(field.value) ? field.value.join(', ') : ''}
-                  onChange={(e) => field.onChange(e.target.value.split(',').map(t => t.trim()))}
+                  onChange={(e) => field.onChange(e.target.value.split(',').map(t => t.trim()).filter(t => t))}
                   placeholder="e.g., React, Node.js, Python"
                 />
               )} 
@@ -144,7 +145,7 @@ export function ProjectsForm({ section }: ProjectsFormProps) {
           </div>
           
           <div>
-            <Label htmlFor={`entries.${index}.link`}>Project Link (Optional)</Label>
+            <Label htmlFor={`entries.${index}.link`}>Project Link</Label>
             <Controller name={`entries.${index}.link`} control={control} render={({ field }) => <Input {...field} placeholder="https://github.com/user/project" />} />
              {errors.entries?.[index]?.link && <p className="text-destructive text-sm">{errors.entries[index]?.link?.message}</p>}
           </div>

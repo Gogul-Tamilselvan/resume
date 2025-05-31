@@ -1,3 +1,4 @@
+
 'use client';
 
 import type { EducationEntry, Section } from '@/types/resume';
@@ -13,17 +14,17 @@ import { PlusCircle, Trash2 } from 'lucide-react';
 
 const educationEntrySchema = z.object({
   id: z.string(),
-  degree: z.string().min(1, 'Degree is required'),
-  institution: z.string().min(1, 'Institution name is required'),
+  degree: z.string().optional(),
+  institution: z.string().optional(),
   location: z.string().optional(),
-  startDate: z.string().min(1, 'Start date is required'),
-  endDate: z.string().min(1, 'End date is required (or "Present")'),
-  description: z.array(z.string()).optional(), // Optional array of description points
+  startDate: z.string().optional(),
+  endDate: z.string().optional(),
+  description: z.array(z.string()).optional(),
 });
 
 const educationSectionSchema = z.object({
-  title: z.string().min(1, "Section title is required"),
-  entries: z.array(educationEntrySchema),
+  title: z.string().optional(),
+  entries: z.array(educationEntrySchema).optional(),
 });
 
 type EducationFormData = z.infer<typeof educationSectionSchema>;
@@ -41,7 +42,7 @@ export function EducationForm({ section }: EducationFormProps) {
       title: section.title,
       entries: (section.data as EducationEntry[]).map(entry => ({
         ...entry,
-        description: entry.description || [], // Ensure description is an array
+        description: entry.description || [], 
       })),
     },
   });
@@ -52,11 +53,11 @@ export function EducationForm({ section }: EducationFormProps) {
   });
 
   const onSubmit = (data: EducationFormData) => {
-    const processedData = data.entries.map(entry => ({
+    const processedEntries = data.entries?.map(entry => ({
       ...entry,
-      description: entry.description?.filter(d => d.trim() !== ''), // Filter out empty description points
-    }));
-    updateSection(section.id, processedData, data.title);
+      description: entry.description?.filter(d => d.trim() !== '') || [], 
+    })) || [];
+    updateSection(section.id, processedEntries, data.title);
     setIsEditingSection(null);
   };
 
@@ -71,7 +72,7 @@ export function EducationForm({ section }: EducationFormProps) {
     const entry = watch(`entries.${entryIndex}`);
     if (entry.description && entry.description.length > 0) {
       const newDescription = entry.description.filter((_, i) => i !== pointIndex);
-      setValue(`entries.${entryIndex}.description`, newDescription.length > 0 ? newDescription : ['']); // Keep at least one empty string if all removed.
+      setValue(`entries.${entryIndex}.description`, newDescription.length > 0 ? newDescription : ['']); 
     }
   };
   
@@ -134,7 +135,7 @@ export function EducationForm({ section }: EducationFormProps) {
           </div>
           
           <div>
-            <Label>Additional Information (Optional)</Label>
+            <Label>Additional Information</Label>
             {(watch(`entries.${index}.description`) || ['']).map((descPoint, pointIndex) => (
               <div key={`${field.id}-desc-${pointIndex}`} className="flex items-center gap-2 mb-1">
                  <Textarea

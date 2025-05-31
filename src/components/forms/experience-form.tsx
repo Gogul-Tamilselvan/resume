@@ -1,3 +1,4 @@
+
 'use client';
 
 import type { ExperienceEntry, Section } from '@/types/resume';
@@ -13,17 +14,17 @@ import { PlusCircle, Trash2 } from 'lucide-react';
 
 const experienceEntrySchema = z.object({
   id: z.string(),
-  jobTitle: z.string().min(1, 'Job title is required'),
-  company: z.string().min(1, 'Company name is required'),
+  jobTitle: z.string().optional(),
+  company: z.string().optional(),
   location: z.string().optional(),
-  startDate: z.string().min(1, 'Start date is required'),
-  endDate: z.string().min(1, 'End date is required (or "Present")'),
-  description: z.array(z.string().min(1, "Description point cannot be empty")).min(1, 'At least one description point is required'),
+  startDate: z.string().optional(),
+  endDate: z.string().optional(),
+  description: z.array(z.string()).optional(), // Array of strings, itself optional
 });
 
 const experienceSectionSchema = z.object({
-  title: z.string().min(1, "Section title is required"),
-  entries: z.array(experienceEntrySchema),
+  title: z.string().optional(),
+  entries: z.array(experienceEntrySchema).optional(),
 });
 
 type ExperienceFormData = z.infer<typeof experienceSectionSchema>;
@@ -39,7 +40,10 @@ export function ExperienceForm({ section }: ExperienceFormProps) {
     resolver: zodResolver(experienceSectionSchema),
     defaultValues: {
       title: section.title,
-      entries: section.data as ExperienceEntry[],
+      entries: (section.data as ExperienceEntry[]).map(entry => ({
+        ...entry,
+        description: entry.description || [], // Ensure description is an array
+      })),
     },
   });
 
@@ -49,28 +53,33 @@ export function ExperienceForm({ section }: ExperienceFormProps) {
   });
 
   const onSubmit = (data: ExperienceFormData) => {
-    updateSection(section.id, data.entries, data.title);
+    const processedEntries = data.entries?.map(entry => ({
+      ...entry,
+      description: entry.description?.filter(d => d.trim() !== '') || [],
+    })) || [];
+    updateSection(section.id, processedEntries, data.title);
     setIsEditingSection(null);
   };
   
   const addDescriptionPoint = (entryIndex: number, pointIndex: number) => {
     const currentEntry = fields[entryIndex];
-    const newDescription = [...currentEntry.description];
+    const newDescription = [...(currentEntry.description || [])]; // Handle if description is undefined
     newDescription.splice(pointIndex + 1, 0, '');
     update(entryIndex, { ...currentEntry, description: newDescription });
   };
 
   const removeDescriptionPoint = (entryIndex: number, pointIndex: number) => {
     const currentEntry = fields[entryIndex];
-    if (currentEntry.description.length > 1) {
+    if (currentEntry.description && currentEntry.description.length > 0) { // Keep if only one point
       const newDescription = currentEntry.description.filter((_, i) => i !== pointIndex);
-      update(entryIndex, { ...currentEntry, description: newDescription });
+      // If last point is removed, keep an empty string to allow adding new one easily
+      update(entryIndex, { ...currentEntry, description: newDescription.length > 0 ? newDescription : [''] });
     }
   };
   
   const updateDescriptionPoint = (entryIndex: number, pointIndex: number, value: string) => {
     const currentEntry = fields[entryIndex];
-    const newDescription = [...currentEntry.description];
+    const newDescription = [...(currentEntry.description || [])];
     newDescription[pointIndex] = value;
     update(entryIndex, { ...currentEntry, description: newDescription });
   };
@@ -129,7 +138,7 @@ export function ExperienceForm({ section }: ExperienceFormProps) {
           
           <div>
             <Label>Description Points</Label>
-            {field.description.map((descPoint, pointIndex) => (
+            {(field.description || ['']).map((descPoint, pointIndex) => (
               <div key={`${field.id}-desc-${pointIndex}`} className="flex items-center gap-2 mb-1">
                 <Textarea
                   value={descPoint}
@@ -138,7 +147,7 @@ export function ExperienceForm({ section }: ExperienceFormProps) {
                   className="min-h-[2.5rem]"
                 />
                 <Button type="button" variant="ghost" size="icon" onClick={() => addDescriptionPoint(index, pointIndex)}><PlusCircle size={16}/></Button>
-                {field.description.length > 1 && (
+                { (field.description?.length ?? 0) > 0 && ( // Show remove if there's at least one point
                     <Button type="button" variant="ghost" size="icon" className="text-destructive" onClick={() => removeDescriptionPoint(index, pointIndex)}><Trash2 size={16}/></Button>
                 )}
               </div>
