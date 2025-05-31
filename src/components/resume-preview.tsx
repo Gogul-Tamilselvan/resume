@@ -12,7 +12,10 @@ export function ResumePreview() {
 
   return (
     <div className="flex-1 p-4 lg:p-8 bg-background overflow-y-auto h-full resume-preview-wrapper">
-      <Card className="shadow-lg max-w-[210mm] mx-auto print:shadow-none print:border-none" id="resume-preview-container">
+      <Card 
+        className="shadow-lg max-w-[210mm] mx-auto print:shadow-none print:border-none print:max-w-none print:w-full print:mx-0" 
+        id="resume-preview-container"
+      >
         <CardContent className="p-0 print:p-0">
           {/* The div below with id="resume-preview" is targeted for printing */}
           <div id="resume-preview">
