@@ -4,6 +4,8 @@ import { ModernTemplate } from './modern-template';
 import { ClassicTemplate } from './classic-template';
 import { CreativeTemplate } from './creative-template';
 import { TechTemplate } from './tech-template';
+import { AcademicTemplate } from './academic-template';
+import { PortfolioSnapshotTemplate } from './portfolio-snapshot-template';
 
 export const templates: Template[] = [
   {
@@ -35,6 +37,18 @@ export const templates: Template[] = [
     name: 'Tech',
     description: 'A template tailored for technical roles, highlighting skills and projects.',
     component: TechTemplate,
+  },
+  {
+    id: 'academic',
+    name: 'Academic',
+    description: 'A formal and structured template, ideal for CVs and academic applications.',
+    component: AcademicTemplate,
+  },
+  {
+    id: 'portfolio-snapshot',
+    name: 'Portfolio Snapshot',
+    description: 'A visually engaging template to highlight key achievements and contact info.',
+    component: PortfolioSnapshotTemplate,
   },
 ];
 
