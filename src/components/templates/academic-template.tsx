@@ -1,3 +1,4 @@
+
 'use client';
 import type { TemplateProps } from "./template-types";
 import type { ExperienceEntry, EducationEntry, ProjectEntry, SkillEntry, CertificationEntry, LanguageEntry } from "@/types/resume";
@@ -54,9 +55,11 @@ export function AcademicTemplate({ data }: TemplateProps) {
                 <p className="text-xs text-gray-600">{exp.startDate} &ndash; {exp.endDate}</p>
               </div>
               <p className="text-sm italic text-gray-700">{exp.company}{exp.location && `, ${exp.location}`}</p>
-              <ul className="list-disc list-outside ml-5 mt-1 text-sm text-gray-700 space-y-0.5">
-                {exp.description.map((desc, i) => <li key={i}>{desc}</li>)}
-              </ul>
+              {(exp.description || []).length > 0 && (
+                <ul className="list-disc list-outside ml-5 mt-1 text-sm text-gray-700 space-y-0.5">
+                  {(exp.description || []).map((desc, i) => <li key={i}>{desc}</li>)}
+                </ul>
+              )}
             </div>
           ))}
 
@@ -67,9 +70,9 @@ export function AcademicTemplate({ data }: TemplateProps) {
                 <p className="text-xs text-gray-600">{edu.startDate} &ndash; {edu.endDate}</p>
               </div>
               <p className="text-sm italic text-gray-700">{edu.institution}{edu.location && `, ${edu.location}`}</p>
-              {edu.description && edu.description.length > 0 && (
+              {(edu.description || []).length > 0 && (
                 <ul className="list-disc list-outside ml-5 mt-1 text-sm text-gray-700 space-y-0.5">
-                  {edu.description.map((desc, i) => <li key={i}>{desc}</li>)}
+                  {(edu.description || []).map((desc, i) => <li key={i}>{desc}</li>)}
                 </ul>
               )}
             </div>
@@ -80,11 +83,13 @@ export function AcademicTemplate({ data }: TemplateProps) {
               <h3 className="text-md font-medium text-gray-800">{proj.name}
                 {proj.link && <a href={proj.link.startsWith('http') ? proj.link : `https://${proj.link}`} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline ml-2 text-xs font-normal">(Link)</a>}
               </h3>
-              <ul className="list-disc list-outside ml-5 mt-1 text-sm text-gray-700 space-y-0.5">
-                {proj.description.map((desc, i) => <li key={i}>{desc}</li>)}
-              </ul>
-              {proj.technologies && proj.technologies.length > 0 && (
-                <p className="text-xs text-gray-600 mt-1"><em>Technologies:</em> {proj.technologies.join(', ')}</p>
+              {(proj.description || []).length > 0 && (
+                <ul className="list-disc list-outside ml-5 mt-1 text-sm text-gray-700 space-y-0.5">
+                  {(proj.description || []).map((desc, i) => <li key={i}>{desc}</li>)}
+                </ul>
+              )}
+              {(proj.technologies || []).length > 0 && (
+                <p className="text-xs text-gray-600 mt-1"><em>Technologies:</em> {(proj.technologies || []).join(', ')}</p>
               )}
             </div>
           ))}

@@ -1,3 +1,4 @@
+
 'use client';
 import type { TemplateProps } from "./template-types";
 import type { ExperienceEntry, EducationEntry, ProjectEntry, SkillEntry, CertificationEntry, LanguageEntry, CustomSectionEntry } from "@/types/resume";
@@ -95,9 +96,11 @@ export function OnePageExecTemplate({ data }: TemplateProps) {
                 <p className="text-xxs text-gray-600">{exp.startDate} &ndash; {exp.endDate}</p>
               </div>
               <p className="text-xs italic text-gray-700">{exp.company}{exp.location && `, ${exp.location}`}</p>
-              <ul className="text-xs text-gray-700">
-                {exp.description.slice(0, 2).map((desc, i) => <li key={i}>{desc}</li>)} {/* Limit description points */}
-              </ul>
+              {(exp.description || []).length > 0 && (
+                <ul className="text-xs text-gray-700">
+                  {(exp.description || []).slice(0, 2).map((desc, i) => <li key={i}>{desc}</li>)} {/* Limit description points */}
+                </ul>
+              )}
             </div>
           ))}
 
@@ -108,9 +111,9 @@ export function OnePageExecTemplate({ data }: TemplateProps) {
                  <p className="text-xxs text-gray-600">{edu.startDate} &ndash; {edu.endDate}</p>
               </div>
               <p className="text-xs italic text-gray-700">{edu.institution}{edu.location && `, ${edu.location}`}</p>
-              {edu.description && edu.description.length > 0 && (
+              {(edu.description || []).length > 0 && (
                 <ul className="text-xs text-gray-700">
-                  {edu.description.slice(0, 1).map((desc, i) => <li key={i}>{desc}</li>)}
+                  {(edu.description || []).slice(0, 1).map((desc, i) => <li key={i}>{desc}</li>)}
                 </ul>
               )}
             </div>
@@ -124,20 +127,19 @@ export function OnePageExecTemplate({ data }: TemplateProps) {
             </div>
           )}
           
-          {section.type === 'custom' && section.data && typeof section.data === 'object' && 'content' in section.data && (
-            <div>
-              <p className="text-xs text-gray-700 whitespace-pre-wrap">{(section.data as { content: string }).content}</p>
-            </div>
-          )}
+          {/* Custom section content is intentionally omitted from the main flow of OnePageExec for brevity. Its title appears in "Other Highlights". */}
         </section>
       ))}
       
-      {/* Optionally, include a very brief "Other Highlights" section if space allows and other sections exist */}
       {otherSections.length > 0 && (
         <section className="mt-3 pt-2 border-t border-gray-300">
             <h2 className="section-title text-center text-xs font-semibold">OTHER HIGHLIGHTS</h2>
             <div className="text-xxs text-gray-600 text-center">
                 {otherSections.map(s => s.title).join(' | ')}
+                 {/* If a custom section exists and is in otherSections, its content could be briefly summarized here if desired,
+                     but currently, only titles are shown for brevity.
+                     Example: otherSections.find(s => s.type === 'custom')?.data?.content?.substring(0,50) + '...'
+                 */}
             </div>
         </section>
       )}

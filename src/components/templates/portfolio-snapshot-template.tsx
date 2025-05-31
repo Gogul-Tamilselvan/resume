@@ -1,3 +1,4 @@
+
 'use client';
 import type { TemplateProps } from "./template-types";
 import type { ExperienceEntry, EducationEntry, ProjectEntry, SkillEntry, CertificationEntry, LanguageEntry, CustomSectionEntry } from "@/types/resume";
@@ -89,21 +90,25 @@ export function PortfolioSnapshotTemplate({ data }: TemplateProps) {
                   <h3 className="text-lg font-medium text-accent-foreground/95">{exp.jobTitle}</h3>
                   <p className="text-sm font-semibold text-muted-foreground">{exp.company} {exp.location && <span className="font-normal text-foreground/60">| {exp.location}</span>}</p>
                   <p className="text-xs text-foreground/50 mb-1.5">{exp.startDate} - {exp.endDate}</p>
-                  <ul className="list-disc list-outside ml-5 text-sm text-foreground/80 space-y-1 marker:text-accent/70">
-                    {exp.description.map((desc, i) => <li key={i}>{desc}</li>)}
-                  </ul>
+                  {(exp.description || []).length > 0 && (
+                    <ul className="list-disc list-outside ml-5 text-sm text-foreground/80 space-y-1 marker:text-accent/70">
+                      {(exp.description || []).map((desc, i) => <li key={i}>{desc}</li>)}
+                    </ul>
+                  )}
                 </div>
               ))}
               {section.type === 'projects' && (section.data as ProjectEntry[]).map(proj => (
                 <div key={proj.id} className="mb-4">
                   <h3 className="text-lg font-medium text-accent-foreground/95">{proj.name}</h3>
                   {proj.link && <a href={proj.link.startsWith('http') ? proj.link : `https://${proj.link}`} target="_blank" rel="noopener noreferrer" className="text-xs text-primary hover:underline mb-1.5 block">{proj.link}</a>}
-                  <ul className="list-disc list-outside ml-5 text-sm text-foreground/80 space-y-1 marker:text-accent/70">
-                    {proj.description.map((desc, i) => <li key={i}>{desc}</li>)}
-                  </ul>
-                  {proj.technologies && proj.technologies.length > 0 && (
+                  {(proj.description || []).length > 0 && (
+                    <ul className="list-disc list-outside ml-5 text-sm text-foreground/80 space-y-1 marker:text-accent/70">
+                      {(proj.description || []).map((desc, i) => <li key={i}>{desc}</li>)}
+                    </ul>
+                  )}
+                  {(proj.technologies || []).length > 0 && (
                     <div className="mt-2 flex flex-wrap gap-1.5">
-                      {proj.technologies.map(tech => <span key={tech} className="skill-pill text-xs bg-primary/80 text-primary-foreground px-2.5 py-0.5 rounded-full">{tech}</span>)}
+                      {(proj.technologies || []).map(tech => <span key={tech} className="skill-pill text-xs bg-primary/80 text-primary-foreground px-2.5 py-0.5 rounded-full">{tech}</span>)}
                     </div>
                   )}
                 </div>
@@ -123,9 +128,9 @@ export function PortfolioSnapshotTemplate({ data }: TemplateProps) {
                   <h3 className="text-md font-medium text-accent-foreground/95">{edu.degree}</h3>
                   <p className="text-sm text-muted-foreground">{edu.institution}</p>
                   <p className="text-xs text-foreground/50">{edu.startDate} - {edu.endDate}</p>
-                  {edu.description && edu.description.length > 0 && (
+                  {(edu.description || []).length > 0 && (
                     <ul className="list-disc list-outside ml-4 mt-1 text-xs text-foreground/70 space-y-0.5 marker:text-accent/70">
-                      {edu.description.map((desc, i) => <li key={i}>{desc}</li>)}
+                      {(edu.description || []).map((desc, i) => <li key={i}>{desc}</li>)}
                     </ul>
                   )}
                 </div>
