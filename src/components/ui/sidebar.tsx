@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -223,6 +224,7 @@ const Sidebar = React.forwardRef<
       >
         {/* This is what handles the sidebar gap on desktop */}
         <div
+          data-sidebar="spacer"
           className={cn(
             "duration-200 relative h-svh w-[--sidebar-width] bg-transparent transition-[width] ease-linear",
             "group-data-[collapsible=offcanvas]:w-0",

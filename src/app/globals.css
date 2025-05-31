@@ -176,7 +176,8 @@
   }
 
   /* Hide elements that are not part of the resume content itself */
-  body.print-active [data-sidebar="sidebar"],       
+  body.print-active [data-sidebar="sidebar"],
+  body.print-active [data-sidebar="spacer"],       
   body.print-active button[data-sidebar="trigger"],  
   body.print-active .fixed.top-4.left-4.z-50.md\:hidden, 
   body.print-active [data-radix-dialog-overlay],
@@ -214,7 +215,6 @@
     visibility: visible !important;
     background-color: transparent !important; 
     box-shadow: none !important;
-    /* color: inherit !important; /* REMOVED - specific color overrides above are better. */
     color-adjust: exact !important;
     -webkit-print-color-adjust: exact !important;
   }
@@ -241,4 +241,3 @@
     border: 1px solid hsl(var(--primary) / 0.5) !important;
   }
 }
-
