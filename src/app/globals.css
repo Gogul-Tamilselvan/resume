@@ -130,8 +130,11 @@
     --card-foreground: 220 25% 10% !important;
     --popover-foreground: 220 25% 10% !important;
     
-    --primary-foreground: 220 25% 10% !important; 
-    --accent-foreground: 25 95% 10% !important; 
+    --primary: 250 60% 50% !important; /* Keep original primary for elements like skill tags */
+    --primary-foreground: 250 60% 95% !important;  /* Ensure light text on primary for print */
+    
+    --accent: 25 95% 60% !important; /* Keep original accent */
+    --accent-foreground: 25 95% 10% !important; /* Ensure dark text on accent for print */
     
     --secondary-foreground: 220 25% 25% !important;
     --muted-foreground: 220 20% 45% !important; 
@@ -144,7 +147,7 @@
   html.print-active,
   body.print-active {
     width: 100% !important; /* Should be 100% of the area within @page margins */
-    min-height: initial !important; /* Allow content to determine height for multi-page */
+    height: 100% !important; /* Make html and body try to use full page height */
     margin: 0 !important;
     padding: 0 !important;
     background-color: hsl(var(--background)) !important;
@@ -193,7 +196,7 @@
   body.print-active #resume-preview               
   {
     width: 100% !important; /* Fill available space within page margins */
-    min-height: initial !important; 
+    min-height: initial !important; /* Allow content to dictate height for multi-page */
     margin: 0 !important;
     /* padding: 0 !important; /* Removed to allow template's padding to define inner margins */
     display: block !important;
@@ -211,7 +214,7 @@
     visibility: visible !important;
     background-color: transparent !important; 
     box-shadow: none !important;
-    /* color: inherit !important; /* REMOVED - too broad, was causing text visibility issues. Specific color overrides below are better. */
+    /* color: inherit !important; /* REMOVED - specific color overrides above are better. */
     color-adjust: exact !important;
     -webkit-print-color-adjust: exact !important;
   }
@@ -220,23 +223,22 @@
   /* Template-specific color/background overrides for printing */
   /* Creative Template Sidebar */
   body.print-active .creative-sidebar {
-    /* Using theme accent for background if it's light enough, or a tint */
-    background-color: hsl(var(--accent) / 0.1) !important; /* Light orange tint (from Indigo Blaze) */
-    color: hsl(var(--accent-foreground)) !important; /* Dark orange text (from Indigo Blaze) */
+    background-color: hsl(var(--accent) / 0.1) !important; /* Light orange tint */
+    color: hsl(var(--accent-foreground)) !important; /* Dark orange text */
   }
   
   /* General skill tag, if any template uses it this way */
   body.print-active .skill-tag {
-    /* Using theme primary for background */
-    background-color: hsl(var(--primary)) !important; /* Deep Indigo (from Indigo Blaze) */
-    color: hsl(var(--primary-foreground)) !important; /* Light Indigo text (from Indigo Blaze) */
-    border: 1px solid hsl(var(--primary)) !important;
+    background-color: hsl(var(--primary)) !important; /* Theme primary color */
+    color: hsl(var(--primary-foreground)) !important; /* Theme primary foreground color */
+    border: 1px solid hsl(var(--primary) / 0.5) !important; /* Slightly softer border */
   }
   
   /* Tech template specific skill tag - ensure it uses theme colors */
   body.print-active .tech-resume .skill-tag {
     background-color: hsl(var(--primary)) !important; /* Deep Indigo */
     color: hsl(var(--primary-foreground)) !important; /* Light Indigo text */
-    border: 1px solid hsl(var(--primary)) !important;
+    border: 1px solid hsl(var(--primary) / 0.5) !important;
   }
 }
+
