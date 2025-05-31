@@ -137,10 +137,10 @@
     --accent-foreground: 25 95% 10% !important; /* Ensure dark text on accent for print */
     
     --secondary-foreground: 220 25% 25% !important;
-    --muted-foreground: 220 20% 45% !important; 
-    --destructive-foreground: 0 0% 98% !important; 
+    --muted-foreground: 220 20% 45% !important;
+    --destructive-foreground: 0 0% 98% !important;
     
-    color: hsl(var(--foreground)) !important; 
+    color: hsl(var(--foreground)) !important;
     box-sizing: border-box !important;
   }
 
@@ -154,38 +154,40 @@
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
     box-sizing: border-box !important;
-    overflow: visible !important; 
+    overflow: visible !important;
   }
 
   /* Ensure the core Next.js wrapper and our main layout containers take up full space and are visible */
   body.print-active div#__next,
-  body.print-active div.group\/sidebar-wrapper, 
+  body.print-active div.group\/sidebar-wrapper,
   body.print-active main[data-sidebar-inset="true"] {
     width: 100% !important;
-    min-height: 100% !important; 
+    min-height: 100% !important;
     margin: 0 !important;
     padding: 0 !important;
-    display: block !important; 
+    display: block !important;
     visibility: visible !important;
     box-shadow: none !important;
     border: none !important;
-    background-color: hsl(var(--background)) !important; 
-    overflow: visible !important; 
-    position: static !important; 
+    background-color: hsl(var(--background)) !important;
+    overflow: visible !important;
+    position: static !important;
     box-sizing: border-box !important;
   }
 
   /* Hide elements that are not part of the resume content itself */
-  body.print-active [data-sidebar="sidebar"],
-  body.print-active [data-sidebar="spacer"],       
-  body.print-active button[data-sidebar="trigger"],  
-  body.print-active .fixed.top-4.left-4.z-50.md\:hidden, 
+  body.print-active div.group.peer, /* Hides the entire Sidebar component's root div */
+  body.print-active [data-sidebar="sidebar"], /* Hides inner sidebar content (already covered by div.group.peer) */
+  body.print-active [data-sidebar="spacer"],
+  body.print-active [data-sidebar="rail"],
+  body.print-active button[data-sidebar="trigger"],
+  body.print-active .fixed.top-4.left-4.z-50.md\:hidden, /* Mobile trigger */
   body.print-active [data-radix-dialog-overlay],
-  body.print-active [role="dialog"],                 
+  body.print-active [role="dialog"],
   body.print-active [data-radix-toast-viewport],
-  body.print-active .toaster-class,                
+  body.print-active .toaster-class,
   body.print-active [data-radix-tooltip-content],
-  body.print-active noscript                        
+  body.print-active noscript
   {
     display: none !important;
     visibility: hidden !important;
@@ -193,8 +195,8 @@
   
   /* Styles for the resume preview area itself */
   body.print-active .resume-preview-wrapper,
-  body.print-active #resume-preview-container,     
-  body.print-active #resume-preview               
+  body.print-active #resume-preview-container,
+  body.print-active #resume-preview
   {
     width: 100% !important; /* Fill available space within page margins */
     min-height: initial !important; /* Allow content to dictate height for multi-page */
@@ -205,15 +207,15 @@
     box-shadow: none !important;
     border: none !important;
     background-color: hsl(var(--background)) !important;
-    overflow: visible !important; 
+    overflow: visible !important;
     box-sizing: border-box !important;
-    position: static !important; 
+    position: static !important;
   }
 
   /* Ensure all children within the actual resume template are visible */
   body.print-active #resume-preview * {
     visibility: visible !important;
-    background-color: transparent !important; 
+    background-color: transparent !important;
     box-shadow: none !important;
     color-adjust: exact !important;
     -webkit-print-color-adjust: exact !important;
