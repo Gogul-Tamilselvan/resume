@@ -6,6 +6,7 @@ import { CreativeTemplate } from './creative-template';
 import { TechTemplate } from './tech-template';
 import { AcademicTemplate } from './academic-template';
 import { PortfolioSnapshotTemplate } from './portfolio-snapshot-template';
+import { OnePageExecTemplate } from './one-page-exec-template'; // New import
 
 export const templates: Template[] = [
   {
@@ -49,6 +50,12 @@ export const templates: Template[] = [
     name: 'Portfolio Snapshot',
     description: 'A visually engaging template to highlight key achievements and contact info.',
     component: PortfolioSnapshotTemplate,
+  },
+  { // New template entry
+    id: 'one-page-exec',
+    name: 'One-Page Exec',
+    description: 'A dense, professional template designed to fit key information onto a single page.',
+    component: OnePageExecTemplate,
   },
 ];
 
