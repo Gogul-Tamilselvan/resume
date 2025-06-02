@@ -1,7 +1,7 @@
 
 'use client';
 import type { TemplateProps } from "./template-types";
-import type { ExperienceEntry, EducationEntry, ProjectEntry, SkillEntry, CertificationEntry, LanguageEntry } from "@/types/resume";
+import type { ExperienceEntry, EducationEntry, ProjectEntry, SkillEntry, CertificationEntry, LanguageEntry, CustomSectionEntry } from "@/types/resume";
 import Image from 'next/image';
 import { Mail, Phone, MapPin, Linkedin, Github, Globe, Briefcase, GraduationCap, Lightbulb, Star, Award, LanguagesIcon } from 'lucide-react';
 
@@ -80,9 +80,9 @@ export function CreativeTemplate({ data }: TemplateProps) {
           {personalInfo.email && <p className="flex items-start"><Mail size={14} className="mr-2 mt-0.5 shrink-0 text-primary" /> {personalInfo.email}</p>}
           {personalInfo.phone && <p className="flex items-start"><Phone size={14} className="mr-2 mt-0.5 shrink-0 text-primary" /> {personalInfo.phone}</p>}
           {personalInfo.location && <p className="flex items-start"><MapPin size={14} className="mr-2 mt-0.5 shrink-0 text-primary" /> {personalInfo.location}</p>}
-          {personalInfo.linkedin && <a href={`https://${personalInfo.linkedin}`} target="_blank" rel="noopener noreferrer" className="flex items-center hover:text-primary"><Linkedin size={14} className="mr-2 text-primary" /> LinkedIn Profile</a>}
-          {personalInfo.github && <a href={`https://${personalInfo.github}`} target="_blank" rel="noopener noreferrer" className="flex items-center hover:text-primary"><Github size={14} className="mr-2 text-primary" /> GitHub Profile</a>}
-          {personalInfo.website && <a href={`https://${personalInfo.website}`} target="_blank" rel="noopener noreferrer" className="flex items-center hover:text-primary"><Globe size={14} className="mr-2 text-primary" /> Personal Website</a>}
+          {personalInfo.linkedin && <a href={personalInfo.linkedin.startsWith('http') ? personalInfo.linkedin : `https://${personalInfo.linkedin}`} target="_blank" rel="noopener noreferrer" className="flex items-center hover:text-primary"><Linkedin size={14} className="mr-2 text-primary" /> LinkedIn Profile</a>}
+          {personalInfo.github && <a href={personalInfo.github.startsWith('http') ? personalInfo.github : `https://${personalInfo.github}`} target="_blank" rel="noopener noreferrer" className="flex items-center hover:text-primary"><Github size={14} className="mr-2 text-primary" /> GitHub Profile</a>}
+          {personalInfo.website && <a href={personalInfo.website.startsWith('http') ? personalInfo.website : `https://${personalInfo.website}`} target="_blank" rel="noopener noreferrer" className="flex items-center hover:text-primary"><Globe size={14} className="mr-2 text-primary" /> Personal Website</a>}
         </div>
 
         {sections.filter(s => s.type === 'skills' || s.type === 'languages').map(section => (
@@ -124,7 +124,7 @@ export function CreativeTemplate({ data }: TemplateProps) {
                 <p className="text-sm font-medium text-accent-foreground/80">{exp.company} {exp.location && <span className="font-normal text-gray-500">| {exp.location}</span>}</p>
                 <p className="text-xs text-gray-500 mb-1">{exp.startDate} - {exp.endDate}</p>
                 <ul className="list-disc list-outside ml-5 text-sm space-y-1 marker:text-accent">
-                  {exp.description.map((desc, i) => <li key={i}>{desc}</li>)}
+                  {(exp.description || []).map((desc, i) => <li key={i}>{desc}</li>)}
                 </ul>
               </div>
             ))}
@@ -134,9 +134,9 @@ export function CreativeTemplate({ data }: TemplateProps) {
                 <h3 className="text-md font-semibold">{edu.degree}</h3>
                 <p className="text-sm font-medium text-accent-foreground/80">{edu.institution} {edu.location && <span className="font-normal text-gray-500">| {edu.location}</span>}</p>
                 <p className="text-xs text-gray-500 mb-1">{edu.startDate} - {edu.endDate}</p>
-                 {edu.description && edu.description.length > 0 && (
+                 {(edu.description || []).length > 0 && (
                   <ul className="list-disc list-outside ml-5 text-sm space-y-1 marker:text-accent">
-                      {edu.description.map((desc, i) => <li key={i}>{desc}</li>)}
+                      {(edu.description || []).map((desc, i) => <li key={i}>{desc}</li>)}
                   </ul>
                 )}
               </div>
@@ -147,10 +147,10 @@ export function CreativeTemplate({ data }: TemplateProps) {
                 <h3 className="text-md font-semibold">{proj.name}</h3>
                 {proj.link && <a href={proj.link.startsWith('http') ? proj.link : `https://${proj.link}`} target="_blank" rel="noopener noreferrer" className="text-xs text-primary hover:underline mb-1 block">{proj.link}</a>}
                 <ul className="list-disc list-outside ml-5 text-sm space-y-1 marker:text-accent">
-                  {proj.description.map((desc, i) => <li key={i}>{desc}</li>)}
+                  {(proj.description || []).map((desc, i) => <li key={i}>{desc}</li>)}
                 </ul>
-                {proj.technologies && proj.technologies.length > 0 && (
-                  <p className="text-xs text-gray-500 mt-1"><strong>Built with:</strong> {proj.technologies.join(', ')}</p>
+                {(proj.technologies || []).length > 0 && (
+                  <p className="text-xs text-gray-500 mt-1"><strong>Built with:</strong> {(proj.technologies || []).join(', ')}</p>
                 )}
               </div>
             ))}
@@ -163,9 +163,9 @@ export function CreativeTemplate({ data }: TemplateProps) {
               </div>
             ))}
             
-            {section.type === 'custom' && (
+            {section.type === 'custom' && section.data && (section.data as CustomSectionEntry).content && (
               <div>
-                <p className="text-sm leading-relaxed whitespace-pre-wrap">{section.data.content}</p>
+                <p className="text-sm leading-relaxed whitespace-pre-wrap">{(section.data as CustomSectionEntry).content}</p>
               </div>
             )}
           </section>

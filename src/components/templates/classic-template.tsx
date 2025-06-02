@@ -1,6 +1,6 @@
 'use client';
 import type { TemplateProps } from "./template-types";
-import type { ExperienceEntry, EducationEntry, ProjectEntry, SkillEntry, CertificationEntry, LanguageEntry } from "@/types/resume";
+import type { ExperienceEntry, EducationEntry, ProjectEntry, SkillEntry, CertificationEntry, LanguageEntry, CustomSectionEntry } from "@/types/resume";
 
 export function ClassicTemplate({ data }: TemplateProps) {
   const { personalInfo, sections } = data;
@@ -19,11 +19,11 @@ export function ClassicTemplate({ data }: TemplateProps) {
         </div>
         {(personalInfo.linkedin || personalInfo.github || personalInfo.website) && (
           <div className="mt-1 text-sm">
-            {personalInfo.linkedin && <a href={`https://${personalInfo.linkedin}`} target="_blank" rel="noopener noreferrer" className="text-blue-700 hover:underline">LinkedIn</a>}
+            {personalInfo.linkedin && <a href={personalInfo.linkedin.startsWith('http') ? personalInfo.linkedin : `https://${personalInfo.linkedin}`} target="_blank" rel="noopener noreferrer" className="text-blue-700 hover:underline">LinkedIn</a>}
             {personalInfo.github && <span className="mx-1">{personalInfo.linkedin ? '|' : ''}</span>}
-            {personalInfo.github && <a href={`https://${personalInfo.github}`} target="_blank" rel="noopener noreferrer" className="text-blue-700 hover:underline">GitHub</a>}
+            {personalInfo.github && <a href={personalInfo.github.startsWith('http') ? personalInfo.github : `https://${personalInfo.github}`} target="_blank" rel="noopener noreferrer" className="text-blue-700 hover:underline">GitHub</a>}
             {personalInfo.website && <span className="mx-1">{(personalInfo.linkedin || personalInfo.github) ? '|' : ''}</span>}
-            {personalInfo.website && <a href={`https://${personalInfo.website}`} target="_blank" rel="noopener noreferrer" className="text-blue-700 hover:underline">Website</a>}
+            {personalInfo.website && <a href={personalInfo.website.startsWith('http') ? personalInfo.website : `https://${personalInfo.website}`} target="_blank" rel="noopener noreferrer" className="text-blue-700 hover:underline">Website</a>}
           </div>
         )}
       </header>
@@ -43,7 +43,7 @@ export function ClassicTemplate({ data }: TemplateProps) {
               </div>
               <p className="text-sm font-semibold italic">{exp.company}{exp.location && `, ${exp.location}`}</p>
               <ul className="list-disc list-outside ml-5 mt-1 text-sm space-y-0.5">
-                {exp.description.map((desc, i) => <li key={i}>{desc}</li>)}
+                {(exp.description || []).map((desc, i) => <li key={i}>{desc}</li>)}
               </ul>
             </div>
           ))}
@@ -55,9 +55,9 @@ export function ClassicTemplate({ data }: TemplateProps) {
                 <p className="text-sm text-gray-700">{edu.startDate} - {edu.endDate}</p>
               </div>
               <p className="text-sm font-semibold italic">{edu.institution}{edu.location && `, ${edu.location}`}</p>
-              {edu.description && edu.description.length > 0 && (
+              {(edu.description || []).length > 0 && (
                 <ul className="list-disc list-outside ml-5 mt-1 text-sm space-y-0.5">
-                  {edu.description.map((desc, i) => <li key={i}>{desc}</li>)}
+                  {(edu.description || []).map((desc, i) => <li key={i}>{desc}</li>)}
                 </ul>
               )}
             </div>
@@ -69,10 +69,10 @@ export function ClassicTemplate({ data }: TemplateProps) {
                 {proj.link && <a href={proj.link.startsWith('http') ? proj.link : `https://${proj.link}`} target="_blank" rel="noopener noreferrer" className="text-blue-700 hover:underline ml-2 text-sm font-normal">(Link)</a>}
               </h3>
               <ul className="list-disc list-outside ml-5 mt-1 text-sm space-y-0.5">
-                {proj.description.map((desc, i) => <li key={i}>{desc}</li>)}
+                {(proj.description || []).map((desc, i) => <li key={i}>{desc}</li>)}
               </ul>
-              {proj.technologies && proj.technologies.length > 0 && (
-                <p className="text-xs text-gray-600 mt-1"><em>Technologies:</em> {proj.technologies.join(', ')}</p>
+              {(proj.technologies || []).length > 0 && (
+                <p className="text-xs text-gray-600 mt-1"><em>Technologies:</em> {(proj.technologies || []).join(', ')}</p>
               )}
             </div>
           ))}
@@ -97,9 +97,9 @@ export function ClassicTemplate({ data }: TemplateProps) {
             </p>
           )}
           
-          {section.type === 'custom' && (
+          {section.type === 'custom' && section.data && (section.data as CustomSectionEntry).content && (
             <div>
-              <p className="text-sm whitespace-pre-wrap">{section.data.content}</p>
+              <p className="text-sm whitespace-pre-wrap">{(section.data as CustomSectionEntry).content}</p>
             </div>
           )}
         </section>

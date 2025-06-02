@@ -1,6 +1,6 @@
 'use client';
 import type { TemplateProps } from "./template-types";
-import type { ExperienceEntry, EducationEntry, ProjectEntry, SkillEntry, CertificationEntry, LanguageEntry } from "@/types/resume";
+import type { ExperienceEntry, EducationEntry, ProjectEntry, SkillEntry, CertificationEntry, LanguageEntry, CustomSectionEntry } from "@/types/resume";
 import Image from 'next/image';
 
 export function MinimalistTemplate({ data }: TemplateProps) {
@@ -21,13 +21,13 @@ export function MinimalistTemplate({ data }: TemplateProps) {
           {personalInfo.linkedin && (
             <>
               <span className="mx-2">|</span>
-              <a href={`https://${personalInfo.linkedin}`} target="_blank" rel="noopener noreferrer" className="hover:text-primary">LinkedIn</a>
+              <a href={personalInfo.linkedin.startsWith('http') ? personalInfo.linkedin : `https://${personalInfo.linkedin}`} target="_blank" rel="noopener noreferrer" className="hover:text-primary">LinkedIn</a>
             </>
           )}
           {personalInfo.github && (
             <>
               <span className="mx-2">|</span>
-              <a href={`https://${personalInfo.github}`} target="_blank" rel="noopener noreferrer" className="hover:text-primary">GitHub</a>
+              <a href={personalInfo.github.startsWith('http') ? personalInfo.github : `https://${personalInfo.github}`} target="_blank" rel="noopener noreferrer" className="hover:text-primary">GitHub</a>
             </>
           )}
         </div>
@@ -44,7 +44,7 @@ export function MinimalistTemplate({ data }: TemplateProps) {
               <h3 className="text-md font-semibold">{exp.jobTitle} <span className="text-gray-600 font-normal">at {exp.company}</span></h3>
               <p className="text-xs text-gray-500">{exp.location} | {exp.startDate} - {exp.endDate}</p>
               <ul className="list-disc list-inside mt-1 text-gray-700 text-sm">
-                {exp.description.map((desc, i) => <li key={i}>{desc}</li>)}
+                {(exp.description || []).map((desc, i) => <li key={i}>{desc}</li>)}
               </ul>
             </div>
           ))}
@@ -53,9 +53,9 @@ export function MinimalistTemplate({ data }: TemplateProps) {
             <div key={edu.id} className="mb-4">
               <h3 className="text-md font-semibold">{edu.degree} <span className="text-gray-600 font-normal">from {edu.institution}</span></h3>
               <p className="text-xs text-gray-500">{edu.location} | {edu.startDate} - {edu.endDate}</p>
-              {edu.description && edu.description.length > 0 && (
+              {(edu.description || []).length > 0 && (
                  <ul className="list-disc list-inside mt-1 text-gray-700 text-sm">
-                    {edu.description.map((desc, i) => <li key={i}>{desc}</li>)}
+                    {(edu.description || []).map((desc, i) => <li key={i}>{desc}</li>)}
                  </ul>
               )}
             </div>
@@ -66,10 +66,10 @@ export function MinimalistTemplate({ data }: TemplateProps) {
               <h3 className="text-md font-semibold">{proj.name}</h3>
               {proj.link && <a href={proj.link.startsWith('http') ? proj.link : `https://${proj.link}`} target="_blank" rel="noopener noreferrer" className="text-xs text-primary hover:underline">{proj.link}</a>}
               <ul className="list-disc list-inside mt-1 text-gray-700 text-sm">
-                {proj.description.map((desc, i) => <li key={i}>{desc}</li>)}
+                {(proj.description || []).map((desc, i) => <li key={i}>{desc}</li>)}
               </ul>
-              {proj.technologies && proj.technologies.length > 0 && (
-                <p className="text-xs text-gray-500 mt-1">Technologies: {proj.technologies.join(', ')}</p>
+              {(proj.technologies || []).length > 0 && (
+                <p className="text-xs text-gray-500 mt-1">Technologies: {(proj.technologies || []).join(', ')}</p>
               )}
             </div>
           ))}
@@ -97,9 +97,9 @@ export function MinimalistTemplate({ data }: TemplateProps) {
             </ul>
           )}
           
-          {section.type === 'custom' && (
+          {section.type === 'custom' && section.data && (section.data as CustomSectionEntry).content && (
             <div>
-              <p className="text-gray-700 leading-relaxed whitespace-pre-wrap">{section.data.content}</p>
+              <p className="text-gray-700 leading-relaxed whitespace-pre-wrap">{(section.data as CustomSectionEntry).content}</p>
             </div>
           )}
         </section>

@@ -1,7 +1,7 @@
 
 'use client';
 import type { TemplateProps } from "./template-types";
-import type { ExperienceEntry, EducationEntry, ProjectEntry, SkillEntry, CertificationEntry, LanguageEntry } from "@/types/resume";
+import type { ExperienceEntry, EducationEntry, ProjectEntry, SkillEntry, CertificationEntry, LanguageEntry, CustomSectionEntry } from "@/types/resume";
 import Image from 'next/image';
 import { Mail, Phone, MapPin, Linkedin, Github, Globe } from 'lucide-react';
 
@@ -52,9 +52,9 @@ export function ModernTemplate({ data }: TemplateProps) {
             {personalInfo.location && <span className="flex items-center"><MapPin size={14} className="mr-1 text-accent" /> {personalInfo.location}</span>}
           </div>
            <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-600">
-            {personalInfo.linkedin && <a href={`https://${personalInfo.linkedin}`} target="_blank" rel="noopener noreferrer" className="flex items-center hover:text-primary"><Linkedin size={14} className="mr-1 text-accent" /> LinkedIn</a>}
-            {personalInfo.github && <a href={`https://${personalInfo.github}`} target="_blank" rel="noopener noreferrer" className="flex items-center hover:text-primary"><Github size={14} className="mr-1 text-accent" /> GitHub</a>}
-            {personalInfo.website && <a href={`https://${personalInfo.website}`} target="_blank" rel="noopener noreferrer" className="flex items-center hover:text-primary"><Globe size={14} className="mr-1 text-accent" /> Website</a>}
+            {personalInfo.linkedin && <a href={personalInfo.linkedin.startsWith('http') ? personalInfo.linkedin : `https://${personalInfo.linkedin}`} target="_blank" rel="noopener noreferrer" className="flex items-center hover:text-primary"><Linkedin size={14} className="mr-1 text-accent" /> LinkedIn</a>}
+            {personalInfo.github && <a href={personalInfo.github.startsWith('http') ? personalInfo.github : `https://${personalInfo.github}`} target="_blank" rel="noopener noreferrer" className="flex items-center hover:text-primary"><Github size={14} className="mr-1 text-accent" /> GitHub</a>}
+            {personalInfo.website && <a href={personalInfo.website.startsWith('http') ? personalInfo.website : `https://${personalInfo.website}`} target="_blank" rel="noopener noreferrer" className="flex items-center hover:text-primary"><Globe size={14} className="mr-1 text-accent" /> Website</a>}
           </div>
         </div>
       </header>
@@ -71,7 +71,7 @@ export function ModernTemplate({ data }: TemplateProps) {
               <p className="text-sm font-semibold text-accent">{exp.company} {exp.location && <span className="font-normal text-gray-500">| {exp.location}</span>}</p>
               <p className="text-xs text-gray-500 mb-1">{exp.startDate} - {exp.endDate}</p>
               <ul className="list-disc list-outside ml-5 text-sm text-gray-700 space-y-1">
-                {exp.description.map((desc, i) => <li key={i}>{desc}</li>)}
+                {(exp.description || []).map((desc, i) => <li key={i}>{desc}</li>)}
               </ul>
             </div>
           ))}
@@ -81,9 +81,9 @@ export function ModernTemplate({ data }: TemplateProps) {
               <h3 className="text-md md:text-lg font-medium">{edu.degree}</h3>
               <p className="text-sm font-semibold text-accent">{edu.institution} {edu.location && <span className="font-normal text-gray-500">| {edu.location}</span>}</p>
               <p className="text-xs text-gray-500 mb-1">{edu.startDate} - {edu.endDate}</p>
-              {edu.description && edu.description.length > 0 && (
+              {(edu.description || []).length > 0 && (
                  <ul className="list-disc list-outside ml-5 text-sm text-gray-700 space-y-1">
-                    {edu.description.map((desc, i) => <li key={i}>{desc}</li>)}
+                    {(edu.description || []).map((desc, i) => <li key={i}>{desc}</li>)}
                  </ul>
               )}
             </div>
@@ -94,10 +94,10 @@ export function ModernTemplate({ data }: TemplateProps) {
               <h3 className="text-md md:text-lg font-medium">{proj.name}</h3>
               {proj.link && <a href={proj.link.startsWith('http') ? proj.link : `https://${proj.link}`} target="_blank" rel="noopener noreferrer" className="text-xs text-primary hover:underline mb-1 block">{proj.link}</a>}
               <ul className="list-disc list-outside ml-5 text-sm text-gray-700 space-y-1">
-                {proj.description.map((desc, i) => <li key={i}>{desc}</li>)}
+                {(proj.description || []).map((desc, i) => <li key={i}>{desc}</li>)}
               </ul>
-              {proj.technologies && proj.technologies.length > 0 && (
-                <p className="text-xs text-gray-500 mt-1"><strong>Technologies:</strong> {proj.technologies.join(', ')}</p>
+              {(proj.technologies || []).length > 0 && (
+                <p className="text-xs text-gray-500 mt-1"><strong>Technologies:</strong> {(proj.technologies || []).join(', ')}</p>
               )}
             </div>
           ))}
@@ -126,9 +126,9 @@ export function ModernTemplate({ data }: TemplateProps) {
             </ul>
           )}
           
-          {section.type === 'custom' && (
+          {section.type === 'custom' && section.data && (section.data as CustomSectionEntry).content && (
             <div>
-              <p className="text-sm text-gray-700 leading-relaxed whitespace-pre-wrap">{section.data.content}</p>
+              <p className="text-sm text-gray-700 leading-relaxed whitespace-pre-wrap">{(section.data as CustomSectionEntry).content}</p>
             </div>
           )}
         </section>

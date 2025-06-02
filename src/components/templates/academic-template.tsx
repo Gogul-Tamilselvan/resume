@@ -1,7 +1,7 @@
 
 'use client';
 import type { TemplateProps } from "./template-types";
-import type { ExperienceEntry, EducationEntry, ProjectEntry, SkillEntry, CertificationEntry, LanguageEntry } from "@/types/resume";
+import type { ExperienceEntry, EducationEntry, ProjectEntry, SkillEntry, CertificationEntry, LanguageEntry, CustomSectionEntry } from "@/types/resume";
 import { Mail, Phone, MapPin, Linkedin, Github, Globe } from 'lucide-react';
 
 export function AcademicTemplate({ data }: TemplateProps) {
@@ -120,9 +120,9 @@ export function AcademicTemplate({ data }: TemplateProps) {
             </p>
           )}
           
-          {section.type === 'custom' && section.data && typeof section.data === 'object' && 'content' in section.data && (
+          {section.type === 'custom' && section.data && (section.data as CustomSectionEntry).content && (
             <div>
-              <p className="text-sm text-gray-700 whitespace-pre-wrap">{(section.data as { content: string }).content}</p>
+              <p className="text-sm text-gray-700 whitespace-pre-wrap">{(section.data as CustomSectionEntry).content}</p>
             </div>
           )}
         </section>

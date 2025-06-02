@@ -162,7 +162,7 @@ export function PortfolioSnapshotTemplate({ data }: TemplateProps) {
                   ))}
                 </ul>
               )}
-              {section.type === 'custom' && section.data && typeof section.data === 'object' && 'content' in section.data && (
+              {section.type === 'custom' && section.data && (section.data as CustomSectionEntry).content && (
                  <p className="text-sm text-foreground/80 whitespace-pre-wrap leading-relaxed">{(section.data as CustomSectionEntry).content}</p>
               )}
             </section>

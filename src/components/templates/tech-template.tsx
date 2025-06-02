@@ -1,7 +1,7 @@
 
 'use client';
 import type { TemplateProps } from "./template-types";
-import type { ExperienceEntry, EducationEntry, ProjectEntry, SkillEntry, CertificationEntry, LanguageEntry } from "@/types/resume";
+import type { ExperienceEntry, EducationEntry, ProjectEntry, SkillEntry, CertificationEntry, LanguageEntry, CustomSectionEntry } from "@/types/resume";
 import Image from 'next/image';
 import { Mail, Phone, MapPin, Linkedin, Github, Globe, Code, Terminal, GitBranch, Database, Cloud } from 'lucide-react';
 
@@ -71,9 +71,9 @@ export function TechTemplate({ data }: TemplateProps) {
           {personalInfo.email && <span className="flex items-center"><Mail size={14} className="mr-2 text-primary" /> {personalInfo.email}</span>}
           {personalInfo.phone && <span className="flex items-center"><Phone size={14} className="mr-2 text-primary" /> {personalInfo.phone}</span>}
           {personalInfo.location && <span className="flex items-center"><MapPin size={14} className="mr-2 text-primary" /> {personalInfo.location}</span>}
-          {personalInfo.linkedin && <a href={`https://${personalInfo.linkedin}`} target="_blank" rel="noopener noreferrer" className="flex items-center hover:text-accent"><Linkedin size={14} className="mr-2 text-primary" /> LinkedIn</a>}
-          {personalInfo.github && <a href={`https://${personalInfo.github}`} target="_blank" rel="noopener noreferrer" className="flex items-center hover:text-accent"><Github size={14} className="mr-2 text-primary" /> GitHub</a>}
-          {personalInfo.website && <a href={`https://${personalInfo.website}`} target="_blank" rel="noopener noreferrer" className="flex items-center hover:text-accent"><Globe size={14} className="mr-2 text-primary" /> Portfolio</a>}
+          {personalInfo.linkedin && <a href={personalInfo.linkedin.startsWith('http') ? personalInfo.linkedin : `https://${personalInfo.linkedin}`} target="_blank" rel="noopener noreferrer" className="flex items-center hover:text-accent"><Linkedin size={14} className="mr-2 text-primary" /> LinkedIn</a>}
+          {personalInfo.github && <a href={personalInfo.github.startsWith('http') ? personalInfo.github : `https://${personalInfo.github}`} target="_blank" rel="noopener noreferrer" className="flex items-center hover:text-accent"><Github size={14} className="mr-2 text-primary" /> GitHub</a>}
+          {personalInfo.website && <a href={personalInfo.website.startsWith('http') ? personalInfo.website : `https://${personalInfo.website}`} target="_blank" rel="noopener noreferrer" className="flex items-center hover:text-accent"><Globe size={14} className="mr-2 text-primary" /> Portfolio</a>}
         </div>
       </header>
 
@@ -88,7 +88,7 @@ export function TechTemplate({ data }: TemplateProps) {
               <h3 className="text-md font-medium">{exp.jobTitle} <span className="text-sm font-normal text-gray-600">@ {exp.company}</span></h3>
               <p className="text-xs text-gray-500 mb-1">{exp.location && `${exp.location} | `}{exp.startDate} - {exp.endDate}</p>
               <ul className="text-sm text-gray-700 space-y-1">
-                {exp.description.map((desc, i) => <li key={i} className="before:content-['>_'] before:mr-2 before:text-accent">{desc}</li>)}
+                {(exp.description || []).map((desc, i) => <li key={i} className="before:content-['>_'] before:mr-2 before:text-accent">{desc}</li>)}
               </ul>
             </div>
           ))}
@@ -98,9 +98,9 @@ export function TechTemplate({ data }: TemplateProps) {
               <h3 className="text-md font-medium">{edu.degree}</h3>
               <p className="text-sm font-normal text-gray-600">{edu.institution} {edu.location && <span className="text-gray-500">| {edu.location}</span>}</p>
               <p className="text-xs text-gray-500 mb-1">{edu.startDate} - {edu.endDate}</p>
-              {edu.description && edu.description.length > 0 && (
+              {(edu.description || []).length > 0 && (
                  <ul className="text-sm text-gray-700 space-y-1">
-                    {edu.description.map((desc, i) => <li key={i} className="before:content-['>_'] before:mr-2 before:text-accent">{desc}</li>)}
+                    {(edu.description || []).map((desc, i) => <li key={i} className="before:content-['>_'] before:mr-2 before:text-accent">{desc}</li>)}
                  </ul>
               )}
             </div>
@@ -111,13 +111,13 @@ export function TechTemplate({ data }: TemplateProps) {
               <h3 className="text-md font-medium">{proj.name}</h3>
               {proj.link && <a href={proj.link.startsWith('http') ? proj.link : `https://${proj.link}`} target="_blank" rel="noopener noreferrer" className="text-xs text-primary hover:underline mb-1 block flex items-center"><GitBranch size={12} className="mr-1" /> {proj.link}</a>}
               <ul className="text-sm text-gray-700 space-y-1">
-                {proj.description.map((desc, i) => <li key={i} className="before:content-['>_'] before:mr-2 before:text-accent">{desc}</li>)}
+                {(proj.description || []).map((desc, i) => <li key={i} className="before:content-['>_'] before:mr-2 before:text-accent">{desc}</li>)}
               </ul>
-              {proj.technologies && proj.technologies.length > 0 && (
+              {(proj.technologies || []).length > 0 && (
                 <div className="mt-2">
                   <strong className="text-xs text-gray-500">Tech Stack:</strong>
                   <div className="flex flex-wrap gap-2 mt-1">
-                    {proj.technologies.map((tech, i) => <span key={i} className="skill-tag">{tech}</span>)}
+                    {(proj.technologies || []).map((tech, i) => <span key={i} className="skill-tag">{tech}</span>)}
                   </div>
                 </div>
               )}
@@ -155,9 +155,9 @@ export function TechTemplate({ data }: TemplateProps) {
             </ul>
           )}
           
-          {section.type === 'custom' && (
+          {section.type === 'custom' && section.data && (section.data as CustomSectionEntry).content && (
             <div className="text-sm text-gray-700 leading-relaxed whitespace-pre-wrap before:content-['//_'] before:mr-1 before:text-accent">
-              {section.data.content}
+              {(section.data as CustomSectionEntry).content}
             </div>
           )}
         </section>
